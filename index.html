@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text Humanizer</title>
+  <meta name="description" content="Macht Texte natürlicher und menschlicher.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="grid-noise"></span>
+  </div>
+
+  <div class="app">
+    <header class="hero">
+      <p class="eyebrow">Schreibwerkzeug</p>
+      <h1>Text <span class="accent">Humanizer</span></h1>
+      <p class="hero-sub">
+        Formt steife oder generisch klingende Texte in eine natürlichere, menschlichere Version um.
+        Alles läuft lokal in deinem Browser.
+      </p>
+    </header>
+
+    <main class="workspace">
+      <section class="panel panel-input">
+        <div class="panel-head">
+          <div>
+            <p class="panel-label">Originaltext</p>
+            <p class="panel-hint">Füge deinen Text ein oder tippe direkt los.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="btn-example">Beispiel</button>
+            <button type="button" class="btn btn-ghost btn-small" id="btn-clear">Leeren</button>
+          </div>
+        </div>
+        <textarea id="input-text" class="text-area" spellcheck="false" placeholder="Hier deinen Text einfügen..."></textarea>
+        <div class="meta-row">
+          <span id="input-stats" class="stats">0 Wörter · 0 Zeichen</span>
+          <span class="meta-note">Tipp: Je klarer der Ausgangstext, desto besser das Ergebnis.</span>
+        </div>
+      </section>
+
+      <section class="panel panel-controls">
+        <div class="panel-head controls-head">
+          <div>
+            <p class="panel-label">Einstellungen</p>
+            <p class="panel-hint">Passe Ton und Stärke an deinen Zweck an.</p>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <label class="field">
+            <span class="field-label">Ton</span>
+            <select id="tone" class="field-input">
+              <option value="neutral" selected>Neutral</option>
+              <option value="locker">Locker</option>
+              <option value="freundlich">Freundlich</option>
+              <option value="professionell">Professionell</option>
+              <option value="direkt">Direkt</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Stärke <span id="strength-value" class="field-value">Mittel</span></span>
+            <input id="strength" class="range" type="range" min="1" max="3" step="1" value="2">
+            <div class="range-scale" aria-hidden="true">
+              <span>Sanft</span><span>Mittel</span><span>Stark</span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Länge</span>
+            <select id="length" class="field-input">
+              <option value="shorter">Etwas kürzer</option>
+              <option value="same" selected>Etwa gleich</option>
+              <option value="longer">Etwas ausführlicher</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="options-row">
+          <label class="check">
+            <input type="checkbox" id="opt-variety" checked>
+            <span class="check-ui" aria-hidden="true"></span>
+            <span class="check-text">Satzlängen variieren</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="opt-clean" checked>
+            <span class="check-ui" aria-hidden="true"></span>
+            <span class="check-text">Typische KI-Floskeln glätten</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="opt-keep" checked>
+            <span class="check-ui" aria-hidden="true"></span>
+            <span class="check-text">Bedeutung möglichst beibehalten</span>
+          </label>
+        </div>
+
+        <div class="ai-box">
+          <label class="check">
+            <input type="checkbox" id="ai-enabled">
+            <span class="check-ui" aria-hidden="true"></span>
+            <span class="check-text">KI-Modus mit eigenem API-Key (bessere Qualität)</span>
+          </label>
+          <div class="ai-fields" id="ai-fields" hidden>
+            <label class="field">
+              <span class="field-label">Anbieter</span>
+              <select id="ai-provider" class="field-input">
+                <option value="anthropic" selected>Anthropic (Claude)</option>
+                <option value="openai">OpenAI</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Modell</span>
+              <input id="ai-model" class="field-input" type="text" autocomplete="off" spellcheck="false" placeholder="Modellname eintragen">
+            </label>
+            <label class="field ai-key">
+              <span class="field-label">API-Key</span>
+              <input id="ai-key" class="field-input" type="password" autocomplete="off" spellcheck="false" placeholder="Key deines Kumpels hier einfügen">
+            </label>
+            <label class="check ai-remember">
+              <input type="checkbox" id="ai-remember">
+              <span class="check-ui" aria-hidden="true"></span>
+              <span class="check-text">Key auf diesem Gerät merken</span>
+            </label>
+            <p class="ai-note">Der Text und der Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. Die Nutzung wird über den Key abgerechnet. Den Key niemals weitergeben oder in die Datei schreiben.</p>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-humanize">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v2"/><path d="M12 19v2"/><path d="M4.2 4.2l1.4 1.4"/><path d="M18.4 18.4l1.4 1.4"/>
+                <path d="M1 12h2"/><path d="M21 12h2"/><path d="M4.2 19.8l1.4-1.4"/><path d="M18.4 5.6l1.4-1.4"/>
+                <circle cx="12" cy="12" r="4"/>
+              </svg>
+            </span>
+            Humanisieren
+          </button>
+          <p class="action-note">Ergebnis ist ein Vorschlag. Lies den Text am Ende einmal selbst gegen.</p>
+        </div>
+      </section>
+
+      <section class="panel panel-output">
+        <div class="panel-head">
+          <div>
+            <p class="panel-label">Humanisierte Version</p>
+            <p class="panel-hint">Hier landet dein überarbeiteter Text.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="btn-copy" disabled>Kopieren</button>
+          </div>
+        </div>
+        <textarea id="output-text" class="text-area text-area-output" spellcheck="false" placeholder="Dein humanisierter Text erscheint hier..." readonly></textarea>
+        <div class="meta-row">
+          <span id="output-stats" class="stats">0 Wörter · 0 Zeichen</span>
+          <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+    </main>
+
+    <section class="notes">
+      <div class="note-card">
+        <div class="note-icon" aria-hidden="true">1</div>
+        <div>
+          <h2>Was die App macht</h2>
+          <p>Sie lockert Satzbau, reduziert Wiederholungen und typische Floskeln und passt den Ton an. So klingt der Text weniger maschinell.</p>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-icon" aria-hidden="true">2</div>
+        <div>
+          <h2>Was sie nicht verspricht</h2>
+          <p>Kein Tool kann garantieren, dass ein Text von jeder KI-Erkennung als "menschlich" eingestuft wird. Nutze das Ergebnis verantwortungsvoll.</p>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-icon" aria-hidden="true">3</div>
+        <div>
+          <h2>Privat</h2>
+          <p>Ohne KI-Modus wird nichts hochgeladen. Im KI-Modus geht der Text direkt an den gewählten Anbieter.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Gemacht für klare, natürliche Texte.</p>
+    </footer>
+  </div>
+
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
