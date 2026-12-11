@@ -772,12 +772,11 @@ button {
 }
 .ai-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin-top: 14px;
 }
 .ai-fields[hidden] { display: none; }
-.ai-key, .ai-remember, .ai-note { grid-column: 1 / -1; }
+.ai-key .field-input { padding-right: 14px; background-image: none; }
 .ai-note {
   margin: 0;
   font-size: 0.82rem;
@@ -785,6 +784,4 @@ button {
   line-height: 1.5;
 }
 .btn.is-busy { opacity: 0.6; cursor: progress; }
-@media (max-width: 640px) {
-  .ai-fields { grid-template-columns: 1fr; }
-}
+

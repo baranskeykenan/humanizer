@@ -1,21 +1,24 @@
 (() => {
   "use strict";
 
+  const ANTHROPIC_MAX_TOKENS = 32000;
+
+  // Models are tried in order until the key has access to one.
   const PROVIDERS = {
     anthropic: {
       label: "Anthropic (Claude)",
       url: "https://api.anthropic.com/v1/messages",
-      defaultModel: "claude-haiku-5-5",
+      models: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
     },
     openai: {
       label: "OpenAI",
       url: "https://api.openai.com/v1/chat/completions",
-      defaultModel: "",
+      models: ["gpt-6.2-sol", "gpt-6-luna"],
     },
     gemini: {
       label: "Google Gemini",
       url: "https://generativelanguage.googleapis.com/v1beta/models/",
-      defaultModel: "",
+      models: ["gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"],
     },
   };
 
@@ -54,16 +57,33 @@
     return rules.join("\n");
   }
 
+  // HTTP error before any text arrived. keyRejected: another model would not help.
+  class ApiError extends Error {
+    constructor(message, status, keyRejected) {
+      super(message);
+      this.status = status;
+      this.keyRejected = keyRejected;
+    }
+  }
+
   async function readError(res) {
-    let detail = "";
+    let error = {};
     try {
       const data = await res.json();
-      detail = (data && data.error && (data.error.message || data.error.type)) || "";
+      error = (data && data.error) || {};
     } catch { /* body not JSON */ }
-    if (res.status === 401) return "API-Key wurde abgelehnt (401). Key prüfen.";
-    if (res.status === 429) return "Zu viele Anfragen oder Limit erreicht (429)." + (detail ? " " + detail : "");
-    return "Fehler " + res.status + (detail ? ": " + detail : "");
+    const detail = error.message || error.type || "";
+    // Gemini answers 400 instead of 401 for an invalid key.
+    const invalidGeminiKey = (error.details || []).some((d) => d.reason === "API_KEY_INVALID");
+    if (res.status === 401 || invalidGeminiKey) {
+      return new ApiError("API-Key wurde abgelehnt. Bitte Key und Anbieter prüfen.", res.status, true);
+    }
+    const prefix = res.status === 429 ? "Limit oder Guthaben erreicht (429)" : "Fehler " + res.status;
+    return new ApiError(prefix + (detail ? ": " + detail : "."), res.status, false);
   }
+
+  const TRUNCATED = "Der Text war zu lang, das Ergebnis ist abgeschnitten. Bitte in kleineren Teilen einfügen.";
+  const REFUSED = "Die KI hat diesen Text abgelehnt.";
 
   // Reads a server-sent-events body and calls onData with each "data:" payload.
   async function readSSE(res, onData) {
@@ -97,13 +117,14 @@
       },
       body: JSON.stringify({
         model: cfg.model,
-        max_tokens: 8000,
+        max_tokens: ANTHROPIC_MAX_TOKENS,
+        output_config: { effort: "low" },
         stream: true,
         system,
         messages: [{ role: "user", content: text }],
       }),
     });
-    if (!res.ok) throw new Error(await readError(res));
+    if (!res.ok) throw await readError(res);
     let full = "";
     await readSSE(res, (payload) => {
       const evt = JSON.parse(payload);
@@ -113,6 +134,10 @@
       if (evt.type === "content_block_delta" && evt.delta && evt.delta.type === "text_delta") {
         full += evt.delta.text;
         onDelta(full);
+      }
+      if (evt.type === "message_delta" && evt.delta) {
+        if (evt.delta.stop_reason === "refusal") throw new Error(REFUSED);
+        if (evt.delta.stop_reason === "max_tokens") throw new Error(TRUNCATED);
       }
     });
     return full.trim();
@@ -135,7 +160,7 @@
         ],
       }),
     });
-    if (!res.ok) throw new Error(await readError(res));
+    if (!res.ok) throw await readError(res);
     let full = "";
     await readSSE(res, (payload) => {
       if (payload === "[DONE]") return;
@@ -146,6 +171,9 @@
         full += delta.content;
         onDelta(full);
       }
+      const reason = chunk.choices && chunk.choices[0] && chunk.choices[0].finish_reason;
+      if (reason === "length") throw new Error(TRUNCATED);
+      if (reason === "content_filter") throw new Error(REFUSED);
     });
     return full.trim();
   }
@@ -153,17 +181,17 @@
   async function callGemini(cfg, system, text, onDelta, signal) {
     const url =
       PROVIDERS.gemini.url + encodeURIComponent(cfg.model) +
-      ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(cfg.apiKey);
+      ":streamGenerateContent?alt=sse";
     const res = await fetch(url, {
       method: "POST",
       signal,
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-goog-api-key": cfg.apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text }] }],
       }),
     });
-    if (!res.ok) throw new Error(await readError(res));
+    if (!res.ok) throw await readError(res);
     let full = "";
     await readSSE(res, (payload) => {
       const chunk = JSON.parse(payload);
@@ -175,24 +203,40 @@
         full += piece;
         onDelta(full);
       }
+      if (cand && cand.finishReason === "MAX_TOKENS") throw new Error(TRUNCATED);
+      if ((cand && cand.finishReason === "SAFETY") || (chunk.promptFeedback && chunk.promptFeedback.blockReason)) {
+        throw new Error(REFUSED);
+      }
     });
     return full.trim();
   }
 
   const CALLERS = { anthropic: callAnthropic, openai: callOpenAI, gemini: callGemini };
 
+  async function callFirstAvailableModel(cfg, system, text, onDelta, signal) {
+    const call = CALLERS[cfg.provider];
+    const errors = [];
+    for (const model of PROVIDERS[cfg.provider].models) {
+      try {
+        return await call({ ...cfg, model }, system, text, onDelta, signal);
+      } catch (err) {
+        if (!(err instanceof ApiError) || err.keyRejected) throw err;
+        errors.push(err);
+      }
+    }
+    // "Model not found" says less than any other reason, so prefer the other one.
+    const useful = errors.find((err) => err.status !== 404);
+    throw useful || new Error("Mit diesem Key ist kein passendes Modell verfügbar.");
+  }
+
   // onDelta(fullTextSoFar) is called for every streamed piece.
   async function humanize(text, options, cfg, onDelta, signal) {
     if (!cfg.apiKey) throw new Error("Bitte API-Key eintragen.");
-    if (!cfg.model) throw new Error("Bitte ein Modell eintragen.");
-    const system = buildSystemPrompt(options);
-    const call = CALLERS[cfg.provider];
-    if (!call) throw new Error("Unbekannter Anbieter.");
+    if (!CALLERS[cfg.provider]) throw new Error("Unbekannter Anbieter.");
     let result;
     try {
-      result = await call(cfg, system, text, onDelta || (() => {}), signal);
+      result = await callFirstAvailableModel(cfg, buildSystemPrompt(options), text, onDelta || (() => {}), signal);
     } catch (err) {
-      if (err.name === "AbortError") throw err;
       if (err instanceof TypeError) {
         throw new Error("Keine Verbindung zur API (Netzwerk oder Browser-Sperre).");
       }

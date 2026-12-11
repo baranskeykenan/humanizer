@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true">
@@ -117,13 +117,9 @@
                 <option value="gemini">Google Gemini</option>
               </select>
             </label>
-            <label class="field">
-              <span class="field-label">Modell</span>
-              <input id="ai-model" class="field-input" type="text" autocomplete="off" spellcheck="false" placeholder="Modellname eintragen">
-            </label>
             <label class="field ai-key">
               <span class="field-label">API-Key</span>
-              <input id="ai-key" class="field-input" type="password" autocomplete="off" spellcheck="false" placeholder="Key deines Kumpels hier einfügen">
+              <input id="ai-key" class="field-input" type="password" autocomplete="off" spellcheck="false" placeholder="API-Key hier einfügen">
             </label>
             <label class="check ai-remember">
               <input type="checkbox" id="ai-remember">
@@ -196,7 +192,9 @@
     </footer>
   </div>
 
-  <script src="ai.js"></script>
-  <script src="app.js"></script>
+  <script src="local-grammar.js?v=2"></script>
+  <script src="local.js?v=2"></script>
+  <script src="ai.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
