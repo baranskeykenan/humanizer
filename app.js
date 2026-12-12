@@ -4,8 +4,6 @@
   const inputEl = document.getElementById("input-text");
   const outputEl = document.getElementById("output-text");
   const toneEl = document.getElementById("tone");
-  const strengthEl = document.getElementById("strength");
-  const strengthValueEl = document.getElementById("strength-value");
   const lengthEl = document.getElementById("length");
   const varietyEl = document.getElementById("opt-variety");
   const cleanEl = document.getElementById("opt-clean");
@@ -17,8 +15,6 @@
   const inputStatsEl = document.getElementById("input-stats");
   const outputStatsEl = document.getElementById("output-stats");
   const copyStatusEl = document.getElementById("copy-status");
-
-  const STRENGTH_LABELS = { 1: "Sanft", 2: "Mittel", 3: "Stark" };
 
   const EXAMPLE_TEXT =
     "In der heutigen schnelllebigen Welt ist es von entscheidender Bedeutung, effektive Kommunikationsstrategien zu implementieren. " +
@@ -39,14 +35,9 @@
     outputStatsEl.textContent = `${outStats.words} Wörter · ${outStats.chars} Zeichen`;
   }
 
-  function setStrengthLabel() {
-    strengthValueEl.textContent = STRENGTH_LABELS[strengthEl.value] || "Mittel";
-  }
-
   function getOptions() {
     return {
       tone: toneEl.value,
-      strength: Number(strengthEl.value),
       lengthMode: lengthEl.value,
       variety: varietyEl.checked,
       doClean: cleanEl.checked,
@@ -122,52 +113,60 @@
     return options.lengthMode === "longer" ? "Fertig. Ausführlicher geht nur im KI-Modus." : "Fertig.";
   }
 
+  const STEP_TEXT = {
+    1: "Schritt 1 von 2: Text wird neu geschrieben. Das kann einige Minuten dauern ...",
+    2: "Schritt 2 von 2: Entwurf wird geprüft und verbessert ...",
+  };
+
+  function showResult(text) {
+    outputEl.value = text;
+    copyBtn.disabled = !text.trim();
+    updateStats();
+  }
+
+  async function runAi(source, options) {
+    saveAiSettings();
+    setBusy(true);
+    showResult("");
+    copyBtn.disabled = true;
+    try {
+      const { text, warning } = await window.AIBackend.humanize(source, options, getAiConfig(), {
+        onStep: (step) => setStatus(STEP_TEXT[step], false, true),
+        onDelta: (partial) => {
+          outputEl.value = partial;
+          outputEl.scrollTop = outputEl.scrollHeight;
+          updateStats();
+        },
+      });
+      showResult(text);
+      if (warning) setStatus("Nur Schritt 1 hat geklappt, du siehst den Entwurf. Grund: " + warning, true, true);
+      else setStatus("Fertig.");
+    } catch (err) {
+      const partial = outputEl.value.trim();
+      copyBtn.disabled = !partial;
+      setStatus((err.message || "KI-Anfrage fehlgeschlagen.") + (partial ? " Teilergebnis bleibt stehen." : ""), true, true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onHumanize() {
     if (busy) return;
     const source = inputEl.value;
     if (!source.trim()) {
-      outputEl.value = "";
-      updateStats();
+      showResult("");
       setStatus("Bitte zuerst einen Text eingeben.", true);
       inputEl.focus();
       return;
     }
-
     const options = getOptions();
-    let result;
     if (aiEnabledEl.checked) {
-      saveAiSettings();
-      setBusy(true);
-      setStatus("KI arbeitet ...", false, true);
-      outputEl.value = "";
-      copyBtn.disabled = true;
-      const onDelta = (partial) => {
-        outputEl.value = partial;
-        outputEl.scrollTop = outputEl.scrollHeight;
-        updateStats();
-      };
-      try {
-        result = await window.AIBackend.humanize(source, options, getAiConfig(), onDelta);
-      } catch (err) {
-        const partial = outputEl.value.trim();
-        copyBtn.disabled = !partial;
-        setStatus(
-          (err.message || "KI-Anfrage fehlgeschlagen.") + (partial ? " Teilergebnis bleibt stehen." : ""),
-          true,
-          true
-        );
-        return;
-      } finally {
-        setBusy(false);
-      }
-      setStatus("Fertig.");
-    } else {
-      result = window.LocalRewriter.humanize(source, options);
-      setStatus(localStatus(source, result, options), false, true);
+      await runAi(source, options);
+      return;
     }
-    outputEl.value = result;
-    copyBtn.disabled = !result.trim();
-    updateStats();
+    const result = window.LocalRewriter.humanize(source, options);
+    showResult(result);
+    setStatus(localStatus(source, result, options), false, true);
   }
 
   function onAiToggle() {
@@ -211,7 +210,6 @@
   }
 
   // Wire up
-  strengthEl.addEventListener("input", setStrengthLabel);
   inputEl.addEventListener("input", updateStats);
   outputEl.addEventListener("input", updateStats);
   humanizeBtn.addEventListener("click", onHumanize);
@@ -236,7 +234,6 @@
   loadAiSettings();
   aiEnabledEl.checked = storageGet(localStorage, "hz.ai") === "1";
   onAiToggle();
-  setStrengthLabel();
   updateStats();
   copyBtn.disabled = true;
 })();

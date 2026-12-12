@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true">
@@ -50,7 +50,7 @@
         <div class="panel-head controls-head">
           <div>
             <p class="panel-label">Einstellungen</p>
-            <p class="panel-hint">Passe Ton und Stärke an deinen Zweck an.</p>
+            <p class="panel-hint">Passe Ton und Länge an deinen Zweck an.</p>
           </div>
         </div>
 
@@ -64,14 +64,6 @@
               <option value="professionell">Professionell</option>
               <option value="direkt">Direkt</option>
             </select>
-          </label>
-
-          <label class="field">
-            <span class="field-label">Stärke <span id="strength-value" class="field-value">Mittel</span></span>
-            <input id="strength" class="range" type="range" min="1" max="3" step="1" value="2">
-            <div class="range-scale" aria-hidden="true">
-              <span>Sanft</span><span>Mittel</span><span>Stark</span>
-            </div>
           </label>
 
           <label class="field">
@@ -126,7 +118,7 @@
               <span class="check-ui" aria-hidden="true"></span>
               <span class="check-text">Key auf diesem Gerät merken</span>
             </label>
-            <p class="ai-note">Der Text und der Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. Die Nutzung wird über den Key abgerechnet. Den Key niemals weitergeben oder in die Datei schreiben.</p>
+            <p class="ai-note">Der Text und der Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. Es läuft immer die höchste Stufe in zwei Durchgängen: Das dauert länger und kostet mehr als eine einfache Anfrage. Abgerechnet wird über den Key. Den Key niemals weitergeben oder in die Datei schreiben.</p>
           </div>
         </div>
 
@@ -192,9 +184,9 @@
     </footer>
   </div>
 
-  <script src="local-grammar.js?v=3"></script>
-  <script src="local.js?v=3"></script>
-  <script src="ai.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="local-grammar.js?v=4"></script>
+  <script src="local.js?v=4"></script>
+  <script src="ai.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

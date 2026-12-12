@@ -4,7 +4,7 @@
 
   const { mainClause, mainClauseWithLead, stripZu, looksLikeMainClause, upperFirst } = globalThis.LocalGrammar;
 
-  const LIMITS = { wrapLine: 60, splitMedium: 130, splitStrong: 85, mergeEach: 60 };
+  const LIMITS = { wrapLine: 60, split: 85, mergeEach: 60 };
   const START = "(?<![\\p{L}\\p{N}-])";
   const END = "(?![\\p{L}\\p{N}-])";
   const word = (source) => new RegExp(START + "(?:" + source + ")" + END, "giu");
@@ -16,106 +16,106 @@
   const PLACE = " ((?:in|im|bei|beim)(?: \\p{L}+){1,5})(?=[.,;!?])";
   const GROWING = "(?:zunehmend|immer mehr|stetig|immer weiter) an bedeutung";
 
-  // [pattern, replacement, minimum strength]
+  // [pattern, replacement]
   const PHRASES_DE = [
-    ["in der heutigen (?:(?:schnelllebigen|digitalen|modernen|vernetzten|globalisierten),? (?:und )?)*(?:welt|zeit|gesellschaft)", "heute", 1],
-    ["in (?:unserer|der) (?:schnelllebigen|digitalen|modernen|vernetzten) (?:welt|zeit)", "heute", 1],
-    ["(?:aufgrund|angesichts|in anbetracht) der tatsache, dass", "weil", 1],
-    ["trotz der tatsache, dass", "obwohl", 1],
-    ["von (?:entscheidender|zentraler|wesentlicher|größter|großer|hoher|besonderer|essenzieller) bedeutung", "sehr wichtig", 1],
-    ["spielt" + MID + " eine " + BIG + " rolle" + PLACE, "ist$1 $2 wichtig", 1],
-    ["spielen" + MID + " eine " + BIG + " rolle" + PLACE, "sind$1 $2 wichtig", 1],
-    ["spielt" + MID + " eine " + BIG + " rolle", "ist$1 wichtig", 1],
-    ["spielen" + MID + " eine " + BIG + " rolle", "sind$1 wichtig", 1],
-    ["eine " + BIG + " rolle spielt", "wichtig ist", 1],
-    ["darüber hinaus|des weiteren|ferner", "außerdem", 1],
-    ["zusammenfassend", "insgesamt", 1],
-    ["im hinblick auf", "mit Blick auf", 1],
-    ["im rahmen von", "bei", 1],
-    ["unter verwendung von|mithilfe von|mit hilfe von", "mit", 1],
-    ["aus diesem grund", "deshalb", 1],
-    ["nichtsdestotrotz|nichtsdestoweniger", "trotzdem", 1],
-    ["gewinnt((?: \\p{L}+){0,6}) " + GROWING, "wird$1 immer wichtiger", 1],
-    ["gewinnen((?: \\p{L}+){0,6}) " + GROWING, "werden$1 immer wichtiger", 1],
-    [GROWING + " gewinnt", "immer wichtiger wird", 1],
-    [GROWING + " gewinnen", "immer wichtiger werden", 1],
-    ["in diesem zusammenhang", "dabei", 2],
-    ["im laufe der zeit", "mit der Zeit", 2],
-    ["in vollem umfang", "voll", 2],
-    ["kommt((?: \\p{L}+){0,6}) zum einsatz", "wird$1 eingesetzt", 2],
-    ["kommen((?: \\p{L}+){0,6}) zum einsatz", "werden$1 eingesetzt", 2],
-    ["zum einsatz kommt", "eingesetzt wird", 2],
-    ["zum einsatz kommen", "eingesetzt werden", 2],
-    ["trägt" + MID + " dazu bei,", "hilft$1,", 2],
-    ["tragen" + MID + " dazu bei,", "helfen$1,", 2],
-    ["verfügt über", "hat", 2],
-    ["verfügen über", "haben", 2],
-    ["ermöglicht es", "erlaubt es", 2],
-    ["ermöglichen es", "erlauben es", 2],
-    ["fungiert als", "dient als", 2],
-    ["fungieren als", "dienen als", 2],
-    ["(?<=(?:gibt|bietet|bieten|hat|haben) (?:\\p{L}+ ){0,2})eine vielzahl (?:von|an)(?= \\p{L}+(?:ungen|keiten|heiten|schaften|ionen|täten)(?!\\p{L}))", "viele", 2],
+    ["in der heutigen (?:(?:schnelllebigen|digitalen|modernen|vernetzten|globalisierten),? (?:und )?)*(?:welt|zeit|gesellschaft)", "heute"],
+    ["in (?:unserer|der) (?:schnelllebigen|digitalen|modernen|vernetzten) (?:welt|zeit)", "heute"],
+    ["(?:aufgrund|angesichts|in anbetracht) der tatsache, dass", "weil"],
+    ["trotz der tatsache, dass", "obwohl"],
+    ["von (?:entscheidender|zentraler|wesentlicher|größter|großer|hoher|besonderer|essenzieller) bedeutung", "sehr wichtig"],
+    ["spielt" + MID + " eine " + BIG + " rolle" + PLACE, "ist$1 $2 wichtig"],
+    ["spielen" + MID + " eine " + BIG + " rolle" + PLACE, "sind$1 $2 wichtig"],
+    ["spielt" + MID + " eine " + BIG + " rolle", "ist$1 wichtig"],
+    ["spielen" + MID + " eine " + BIG + " rolle", "sind$1 wichtig"],
+    ["eine " + BIG + " rolle spielt", "wichtig ist"],
+    ["darüber hinaus|des weiteren|ferner", "außerdem"],
+    ["zusammenfassend", "insgesamt"],
+    ["im hinblick auf", "mit Blick auf"],
+    ["im rahmen von", "bei"],
+    ["unter verwendung von|mithilfe von|mit hilfe von", "mit"],
+    ["aus diesem grund", "deshalb"],
+    ["nichtsdestotrotz|nichtsdestoweniger", "trotzdem"],
+    ["gewinnt((?: \\p{L}+){0,6}) " + GROWING, "wird$1 immer wichtiger"],
+    ["gewinnen((?: \\p{L}+){0,6}) " + GROWING, "werden$1 immer wichtiger"],
+    [GROWING + " gewinnt", "immer wichtiger wird"],
+    [GROWING + " gewinnen", "immer wichtiger werden"],
+    ["in diesem zusammenhang", "dabei"],
+    ["im laufe der zeit", "mit der Zeit"],
+    ["in vollem umfang", "voll"],
+    ["kommt((?: \\p{L}+){0,6}) zum einsatz", "wird$1 eingesetzt"],
+    ["kommen((?: \\p{L}+){0,6}) zum einsatz", "werden$1 eingesetzt"],
+    ["zum einsatz kommt", "eingesetzt wird"],
+    ["zum einsatz kommen", "eingesetzt werden"],
+    ["trägt" + MID + " dazu bei,", "hilft$1,"],
+    ["tragen" + MID + " dazu bei,", "helfen$1,"],
+    ["verfügt über", "hat"],
+    ["verfügen über", "haben"],
+    ["ermöglicht es", "erlaubt es"],
+    ["ermöglichen es", "erlauben es"],
+    ["fungiert als", "dient als"],
+    ["fungieren als", "dienen als"],
+    ["(?<=(?:gibt|bietet|bieten|hat|haben) (?:\\p{L}+ ){0,2})eine vielzahl (?:von|an)(?= \\p{L}+(?:ungen|keiten|heiten|schaften|ionen|täten)(?!\\p{L}))", "viele"],
   ];
 
   // Tells a relative clause (", welche die ...") from a question (", welche Rolle ...").
   const AFTER_RELATIVE = "(?:sich|der|die|das|den|dem|ein|eine|einen|in|im|auf|für|mit|nicht|es|sie|er|wir|man|durch|von|am|bis|auch|nur|oft|anfangs)(?!\\p{L})";
 
   const WORDS_DE = [
-    ["signifikant(e[nrsm]?)?", "deutlich$1", 1],
-    ["substan[tz]iell(e[nrsm]?)?", "deutlich$1", 1],
-    ["essen[tz]iell(e[nrsm]?)?", "wichtig$1", 1],
-    ["unerlässlich", "unverzichtbar", 1],
-    ["fundamental(e[nrsm]?)?", "grundlegend$1", 2],
-    ["zielgerichtet(e[nrsm]?)?", "gezielt$1", 2],
-    ["kontinuierlich(e[nrsm]?)?", "ständig$1", 2],
-    ["zahlreiche([nrm]?)", "viele$1", 2],
-    ["diverse([nrm]?)", "verschiedene$1", 2],
-    ["optimier(en|t|te|ten)", (m, e) => "verbesser" + (e === "en" ? "n" : e), 2],
-    ["optimierung(en)?", "Verbesserung$1", 2],
-    ["zu implementieren", "umzusetzen", 1],
-    ["implementieren", "umsetzen", 1],
-    ["implementiert(?= (?:wird|werden|wurde|wurden|worden))", "umgesetzt", 1],
-    ["erziel(en|t|te|ten)", "erreich$1", 2],
-    ["unterstreicht", "zeigt", 2],
-    ["unterstreichen", "zeigen", 2],
-    ["insbesondere", "vor allem", 2],
-    ["beispielsweise", "zum Beispiel", 2],
-    ["hierbei", "dabei", 2],
-    ["lediglich", "nur", 2],
-    ["oftmals", "oft", 2],
-    ["dennoch", "trotzdem", 2],
-    ["demzufolge|infolgedessen|folglich", "deshalb", 2],
-    ["somit", "damit", 2],
-    ["erheblich", "deutlich", 2],
-    ["stets", "immer", 2],
-    ["nahezu", "fast", 3],
-    ["zunächst", "zuerst", 3],
-    ["häufig", "oft", 3],
-    ["ebenfalls", "auch", 3],
-    ["aspekt(e|en|s|es)?", "Punkt$1", 3],
-    ["relevant(e[nrsm]?)?", "wichtig$1", 3],
-    ["zu reduzieren", "zu verringern", 3],
-    ["(?<! und [^.;]{0,80})sowie(?![^.;]* und )", "und", 2],
-    ["(?<=, )welche(?= " + AFTER_RELATIVE + ")", "die", 2],
-    ["(?<=, )welcher(?= " + AFTER_RELATIVE + ")", "der", 2],
-    ["(?<=, )welches(?= " + AFTER_RELATIVE + ")", "das", 2],
+    ["signifikant(e[nrsm]?)?", "deutlich$1"],
+    ["substan[tz]iell(e[nrsm]?)?", "deutlich$1"],
+    ["essen[tz]iell(e[nrsm]?)?", "wichtig$1"],
+    ["unerlässlich", "unverzichtbar"],
+    ["fundamental(e[nrsm]?)?", "grundlegend$1"],
+    ["zielgerichtet(e[nrsm]?)?", "gezielt$1"],
+    ["kontinuierlich(e[nrsm]?)?", "ständig$1"],
+    ["zahlreiche([nrm]?)", "viele$1"],
+    ["diverse([nrm]?)", "verschiedene$1"],
+    ["optimier(en|t|te|ten)", (m, e) => "verbesser" + (e === "en" ? "n" : e)],
+    ["optimierung(en)?", "Verbesserung$1"],
+    ["zu implementieren", "umzusetzen"],
+    ["implementieren", "umsetzen"],
+    ["implementiert(?= (?:wird|werden|wurde|wurden|worden))", "umgesetzt"],
+    ["erziel(en|t|te|ten)", "erreich$1"],
+    ["unterstreicht", "zeigt"],
+    ["unterstreichen", "zeigen"],
+    ["insbesondere", "vor allem"],
+    ["beispielsweise", "zum Beispiel"],
+    ["hierbei", "dabei"],
+    ["lediglich", "nur"],
+    ["oftmals", "oft"],
+    ["dennoch", "trotzdem"],
+    ["demzufolge|infolgedessen|folglich", "deshalb"],
+    ["somit", "damit"],
+    ["erheblich", "deutlich"],
+    ["stets", "immer"],
+    ["nahezu", "fast"],
+    ["zunächst", "zuerst"],
+    ["häufig", "oft"],
+    ["ebenfalls", "auch"],
+    ["aspekt(e|en|s|es)?", "Punkt$1"],
+    ["relevant(e[nrsm]?)?", "wichtig$1"],
+    ["zu reduzieren", "zu verringern"],
+    ["(?<! und [^.;]{0,80})sowie(?![^.;]* und )", "und"],
+    ["(?<=, )welche(?= " + AFTER_RELATIVE + ")", "die"],
+    ["(?<=, )welcher(?= " + AFTER_RELATIVE + ")", "der"],
+    ["(?<=, )welches(?= " + AFTER_RELATIVE + ")", "das"],
   ];
 
   // Formal words stay when the tone is "professionell".
   const PLAIN_WORDS_DE = [
-    ["benötigen", "brauchen", 2],
-    ["erhalten(?! (?:bleib|geblieben))", "bekommen", 2],
-    ["erhält", "bekommt", 2],
-    ["bereits", "schon", 3],
-    ["dies(?= (?:ist|war|zeigt|führt|liegt|kann|bedeutet|macht|gilt|hilft|sorgt|wird|hat))", "das", 2],
+    ["benötigen", "brauchen"],
+    ["erhalten(?! (?:bleib|geblieben))", "bekommen"],
+    ["erhält", "bekommt"],
+    ["bereits", "schon"],
+    ["dies(?= (?:ist|war|zeigt|führt|liegt|kann|bedeutet|macht|gilt|hilft|sorgt|wird|hat))", "das"],
   ];
   const CASUAL_WORDS_DE = [
-    ["eventuell|möglicherweise", "vielleicht", 2],
-    ["verwenden", "nutzen", 2],
-    ["sehr(?= (?:wichtig|gut|schnell|einfach|hilfreich|praktisch|schwer)(?!\\p{L}))", "richtig", 2],
-    ["gibt es", "gibt's", 3],
-    ["anschließend", "danach", 2],
-    ["kostengünstig(e[nrsm]?)?", "günstig$1", 2],
+    ["eventuell|möglicherweise", "vielleicht"],
+    ["verwenden", "nutzen"],
+    ["sehr(?= (?:wichtig|gut|schnell|einfach|hilfreich|praktisch|schwer)(?!\\p{L}))", "richtig"],
+    ["gibt es", "gibt's"],
+    ["anschließend", "danach"],
+    ["kostengünstig(e[nrsm]?)?", "günstig$1"],
   ];
   // Only removed in the middle of a sentence, so the word order stays correct.
   const FILLERS_DE = "grundsätzlich|prinzipiell|im grunde(?: genommen)?|gewissermaßen|sozusagen|letztendlich|schlussendlich|an dieser stelle|im endeffekt";
@@ -194,37 +194,37 @@
 
   // ---- English rules ----
   const PHRASES_EN = [
-    ["in today's (?:fast-paced |digital |modern |ever-changing )*(?:world|age|era|society|landscape)", "today", 1],
-    ["it is (?:important|worth|crucial|essential) (?:to note|noting|to remember|to mention|mentioning) that", "", 1],
-    ["it's (?:important|worth|crucial|essential) (?:to note|noting|to remember|to mention|mentioning) that", "", 1],
-    ["due to the fact that", "because", 1],
-    ["in order to", "to", 1],
-    ["(?:in conclusion|to summarize|in summary),", "overall,", 1],
-    ["(?:furthermore|moreover|additionally),", "also,", 1],
-    ["plays an? (?:crucial|vital|pivotal|key|significant|important) role in", "is important for", 1],
-    ["play an? (?:crucial|vital|pivotal|key|significant|important) role in", "are important for", 1],
-    ["a (?:wide range|multitude|plethora|myriad) of", "many", 1],
-    ["delve into", "look at", 1],
-    ["delves into", "looks at", 1],
-    ["utiliz(e|es|ed|ing)", (m, e) => "us" + e, 1],
-    ["(?<=(?:to|can|will|should|must|could|would|we|they|you) )leverage", "use", 1],
-    ["leveraging", "using", 1],
-    ["numerous", "many", 2],
-    ["pivotal|crucial", "key", 2],
-    ["robust", "solid", 2],
-    ["seamless(ly)?", "smooth$1", 2],
-    ["^however,", "but", 2],
-    ["^consequently,|^therefore,", "so", 2],
+    ["in today's (?:fast-paced |digital |modern |ever-changing )*(?:world|age|era|society|landscape)", "today"],
+    ["it is (?:important|worth|crucial|essential) (?:to note|noting|to remember|to mention|mentioning) that", ""],
+    ["it's (?:important|worth|crucial|essential) (?:to note|noting|to remember|to mention|mentioning) that", ""],
+    ["due to the fact that", "because"],
+    ["in order to", "to"],
+    ["(?:in conclusion|to summarize|in summary),", "overall,"],
+    ["(?:furthermore|moreover|additionally),", "also,"],
+    ["plays an? (?:crucial|vital|pivotal|key|significant|important) role in", "is important for"],
+    ["play an? (?:crucial|vital|pivotal|key|significant|important) role in", "are important for"],
+    ["a (?:wide range|multitude|plethora|myriad) of", "many"],
+    ["delve into", "look at"],
+    ["delves into", "looks at"],
+    ["utiliz(e|es|ed|ing)", (m, e) => "us" + e],
+    ["(?<=(?:to|can|will|should|must|could|would|we|they|you) )leverage", "use"],
+    ["leveraging", "using"],
+    ["numerous", "many"],
+    ["pivotal|crucial", "key"],
+    ["robust", "solid"],
+    ["seamless(ly)?", "smooth$1"],
+    ["^however,", "but"],
+    ["^consequently,|^therefore,", "so"],
   ];
   const CONTRACTIONS_EN = [
-    ["(do|does|did|is|are|was|were|have|has|had|would|should|could) not", "$1n't", 2],
-    ["cannot|can not", "can't", 2],
-    ["will not", "won't", 2],
-    ["(?<!(?:what|how|where|as|than|who) )it is(?= \\p{L})", "it's", 2],
-    ["(?<!(?:what|how|where|as|than|who) )(they|we|you) are(?= \\p{L})", "$1're", 2],
+    ["(do|does|did|is|are|was|were|have|has|had|would|should|could) not", "$1n't"],
+    ["cannot|can not", "can't"],
+    ["will not", "won't"],
+    ["(?<!(?:what|how|where|as|than|who) )it is(?= \\p{L})", "it's"],
+    ["(?<!(?:what|how|where|as|than|who) )(they|we|you) are(?= \\p{L})", "$1're"],
   ];
 
-  const compile = (rules) => rules.map(([source, to, level]) => ({ re: word(source), to, level }));
+  const compile = (rules) => rules.map(([source, to]) => ({ re: word(source), to }));
   const RULES = {
     phrasesDe: compile(PHRASES_DE),
     wordsDe: compile(WORDS_DE),
@@ -235,9 +235,8 @@
   };
   const FILLER_RE = new RegExp("(?<=\\p{L}) (?:" + FILLERS_DE + ")" + END, "giu");
 
-  function applyRules(sentence, rules, strength) {
+  function applyRules(sentence, rules) {
     return rules.reduce((text, rule) => {
-      if (rule.level > strength) return text;
       return text.replace(rule.re, (...args) => {
         const match = args[0];
         const groups = args.slice(1).filter((a, i, all) => i < all.findIndex((x) => typeof x === "number"));
@@ -400,11 +399,11 @@
     if (o.doClean) {
       const tone = o.tone === "professionell" ? [] : o.tone === "locker" ? [...RULES.plainDe, ...RULES.casualDe] : RULES.plainDe;
       out = out.map((sentence) => {
-        let s = rewriteOpener(applyRules(sentence, RULES.phrasesDe, o.strength));
-        if (o.strength >= 2) s = replaceAmbiguousVerbs(rewriteConstructions(s));
-        if (o.strength === 3) s = s.replace(NOT_ONLY, "$1 und auch ");
-        s = applyRules(s, [...RULES.wordsDe, ...tone], o.strength);
-        if (o.tone !== "professionell" && o.strength >= 2) {
+        let s = rewriteOpener(applyRules(sentence, RULES.phrasesDe));
+        s = replaceAmbiguousVerbs(rewriteConstructions(s));
+        s = s.replace(NOT_ONLY, "$1 und auch ");
+        s = applyRules(s, [...RULES.wordsDe, ...tone]);
+        if (o.tone !== "professionell") {
           s = s.replace(/^Jedoch(?= )/u, "Allerdings").replace(/(?<=\p{L} )jedoch(?= )/gu, "aber");
         }
         if (o.tone === "direkt" || o.lengthMode === "shorter") s = s.replace(FILLER_RE, "");
@@ -413,11 +412,9 @@
       });
       out = rotateStarts(out);
     }
-    if (o.variety && o.strength >= 2) {
-      const limit = o.strength === 3 ? LIMITS.splitStrong : LIMITS.splitMedium;
-      out = out.flatMap((s) => splitLong(s, limit));
-      out = avoidRepeatedSubject(out);
-      if (o.strength === 3) out = mergeShort(out);
+    if (o.variety) {
+      out = out.flatMap((s) => splitLong(s, LIMITS.split));
+      out = mergeShort(avoidRepeatedSubject(out));
     }
     return out;
   }
@@ -425,7 +422,7 @@
   function rewriteEnglish(sentences, o) {
     if (!o.doClean) return sentences;
     const rules = o.tone === "professionell" ? RULES.phrasesEn : [...RULES.phrasesEn, ...RULES.contractionsEn];
-    return sentences.map((s) => upperFirst(applyRules(s, rules, o.strength).replace(/ {2,}/g, " ").trim()));
+    return sentences.map((s) => upperFirst(applyRules(s, rules).replace(/ {2,}/g, " ").trim()));
   }
 
   function detectLanguage(text) {

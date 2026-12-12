@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 require("../local-grammar.js");
 require("../local.js");
 
-const BASE = { tone: "neutral", strength: 2, lengthMode: "same", variety: true, doClean: true, keepMeaning: true };
+const BASE = { tone: "neutral", lengthMode: "same", variety: true, doClean: true, keepMeaning: true };
 const run = (text, options = {}) => globalThis.LocalRewriter.humanize(text, { ...BASE, ...options });
 
 const CASES = [
@@ -30,7 +30,7 @@ for (const [name, input, expected] of CASES) test(name, () => assert.equal(run(i
 
 test("quotes, citations and links stay unchanged", () => {
   const text = "Er schreibt: „Es ist signifikant.“ (Müller 2021, S. 14) Siehe https://example.org/signifikant.";
-  assert.equal(run(text, { strength: 3 }), text);
+  assert.equal(run(text), text);
 });
 
 test("headings, lists and paragraphs stay in place", () => {
@@ -42,10 +42,9 @@ test("joins wrapped lines and words split at the line end", () => {
   assert.equal(run("Das betrifft Haupt-\nund Nebensätze."), "Das betrifft Haupt- und Nebensätze.");
 });
 
-test("merges short sentences with the same subject only at full strength", () => {
+test("merges short sentences with the same subject", () => {
   const text = "Das Training ist kurz. Es macht Spaß.";
-  assert.equal(run(text), text);
-  assert.equal(run(text, { strength: 3 }), "Das Training ist kurz und macht Spaß.");
+  assert.equal(run(text), "Das Training ist kurz und macht Spaß.");
 });
 
 test("changes nothing when all options are off", () => {
