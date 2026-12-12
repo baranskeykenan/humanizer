@@ -151,7 +151,7 @@
   }
 
   async function onHumanize() {
-    if (busy) return;
+    if (busy || document.body.classList.contains("mode-coach")) return;
     const source = inputEl.value;
     if (!source.trim()) {
       showResult("");
@@ -229,6 +229,15 @@
   aiProviderEl.addEventListener("change", () => {
     storageSet(localStorage, LS_PROVIDER, aiProviderEl.value);
   });
+
+  // Used by coach-ui.js
+  window.AppShared = {
+    aiActive: () => aiEnabledEl.checked,
+    currentAiConfig: () => {
+      saveAiSettings();
+      return getAiConfig();
+    },
+  };
 
   // Init
   loadAiSettings();

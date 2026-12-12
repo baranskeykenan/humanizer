@@ -8,6 +8,7 @@
     anthropic: {
       label: "Anthropic (Claude)",
       url: "https://api.anthropic.com/v1/messages",
+      shortEffort: "medium",
       attempts: [
         { model: "claude-opus-5-5", effort: "max" },
         { model: "claude-sonnet-5-5", effort: "max" },
@@ -17,6 +18,7 @@
     openai: {
       label: "OpenAI",
       url: "https://api.openai.com/v1/chat/completions",
+      shortEffort: "medium",
       attempts: [
         { model: "gpt-6.2-sol", effort: "max" },
         { model: "gpt-6.2-sol", effort: "high" }, // the docs do not list "max" for this model
@@ -26,6 +28,7 @@
     gemini: {
       label: "Google Gemini",
       url: "https://generativelanguage.googleapis.com/v1beta/models/",
+      shortEffort: "MEDIUM",
       attempts: [
         { model: "gemini-3.8-flash", effort: "HIGH" },
         { model: "gemini-flash-latest", effort: "HIGH" },
@@ -267,7 +270,7 @@
     const errors = [];
     for (const attempt of PROVIDERS[cfg.provider].attempts) {
       try {
-        return await call({ ...cfg, ...attempt }, system, text, onDelta, signal);
+        return await call({ ...cfg, ...attempt, effort: cfg.effort || attempt.effort }, system, text, onDelta, signal);
       } catch (err) {
         if (!(err instanceof ApiError) || err.keyRejected) throw err;
         errors.push(err);
@@ -291,12 +294,22 @@
     }
   }
 
+  function assertConfig(cfg) {
+    if (!cfg.apiKey) throw new Error("Bitte API-Key eintragen.");
+    if (!CALLERS[cfg.provider]) throw new Error("Unbekannter Anbieter.");
+  }
+
+  // One short answer at a medium level, for example feedback on a paragraph.
+  async function ask(system, message, cfg, { onDelta = () => {}, signal } = {}) {
+    assertConfig(cfg);
+    return runPass({ ...cfg, effort: PROVIDERS[cfg.provider].shortEffort }, system, message, onDelta, signal);
+  }
+
   // Writes a draft, then checks it against the original and improves it.
   // onStep(number) announces a pass, onDelta(fullTextSoFar) is called for every streamed piece.
   // Resolves to { text, warning }: if the second pass fails, the draft is returned with the reason.
   async function humanize(text, options, cfg, { onStep = () => {}, onDelta = () => {}, signal } = {}) {
-    if (!cfg.apiKey) throw new Error("Bitte API-Key eintragen.");
-    if (!CALLERS[cfg.provider]) throw new Error("Unbekannter Anbieter.");
+    assertConfig(cfg);
     const original = tagged("text", text);
     onStep(1);
     const draft = await runPass(cfg, buildSystemPrompt(REWRITE_TASK, options), original, onDelta, signal);
@@ -309,5 +322,5 @@
     }
   }
 
-  window.AIBackend = { PROVIDERS, humanize };
+  window.AIBackend = { PROVIDERS, humanize, ask, tagged };
 })();

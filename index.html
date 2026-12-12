@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true">
@@ -26,6 +26,18 @@
         Einfaches Glätten geht ohne Key, richtiges Umformulieren mit dem KI-Modus.
       </p>
     </header>
+
+    <fieldset class="modes">
+      <legend class="sr-only">Modus</legend>
+      <label class="mode">
+        <input type="radio" name="mode" id="mode-rewrite" checked>
+        <span><strong>Umformulieren</strong> Die App schreibt den Text um.</span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" id="mode-coach">
+        <span><strong>Selbst schreiben</strong> Du schreibst, die App fragt nach und gibt Rückmeldung.</span>
+      </label>
+    </fieldset>
 
     <main class="workspace">
       <section class="panel panel-input">
@@ -50,11 +62,12 @@
         <div class="panel-head controls-head">
           <div>
             <p class="panel-label">Einstellungen</p>
-            <p class="panel-hint">Passe Ton und Länge an deinen Zweck an.</p>
+            <p class="panel-hint only-rewrite">Passe Ton und Länge an deinen Zweck an.</p>
+            <p class="panel-hint only-coach">Teile das Original auf und schreib jeden Absatz selbst.</p>
           </div>
         </div>
 
-        <div class="controls-grid">
+        <div class="controls-grid only-rewrite">
           <label class="field">
             <span class="field-label">Ton</span>
             <select id="tone" class="field-input">
@@ -76,7 +89,7 @@
           </label>
         </div>
 
-        <div class="options-row">
+        <div class="options-row only-rewrite">
           <label class="check">
             <input type="checkbox" id="opt-variety" checked>
             <span class="check-ui" aria-hidden="true"></span>
@@ -98,7 +111,7 @@
           <label class="check">
             <input type="checkbox" id="ai-enabled">
             <span class="check-ui" aria-hidden="true"></span>
-            <span class="check-text">KI-Modus mit eigenem API-Key (formuliert wirklich um)</span>
+            <span class="check-text">KI-Modus mit eigenem API-Key<span class="only-rewrite"> (formuliert wirklich um)</span><span class="only-coach"> (prüft auch den Inhalt)</span></span>
           </label>
           <div class="ai-fields" id="ai-fields" hidden>
             <label class="field">
@@ -118,11 +131,16 @@
               <span class="check-ui" aria-hidden="true"></span>
               <span class="check-text">Key auf diesem Gerät merken</span>
             </label>
-            <p class="ai-note">Der Text und der Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. Es läuft immer die höchste Stufe in zwei Durchgängen: Das dauert länger und kostet mehr als eine einfache Anfrage. Abgerechnet wird über den Key. Den Key niemals weitergeben oder in die Datei schreiben.</p>
+            <p class="ai-note">Der Text und der Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. <span class="only-rewrite">Es läuft immer die höchste Stufe in zwei Durchgängen: Das dauert länger und kostet mehr als eine einfache Anfrage.</span><span class="only-coach">Jede Rückmeldung und jede Runde Fragen ist eine eigene Anfrage.</span> Abgerechnet wird über den Key. Den Key niemals weitergeben oder in die Datei schreiben.</p>
           </div>
         </div>
 
-        <div class="action-row">
+        <div class="action-row only-coach">
+          <button type="button" class="btn btn-primary" id="coach-start">Absätze durchgehen</button>
+          <p class="action-note">Stichpunkte reichen als Start. Die App schreibt dir keine Sätze vor.</p>
+        </div>
+
+        <div class="action-row only-rewrite">
           <button type="button" class="btn btn-primary" id="btn-humanize">
             <span class="btn-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -137,7 +155,7 @@
         </div>
       </section>
 
-      <section class="panel panel-output">
+      <section class="panel panel-output only-rewrite">
         <div class="panel-head">
           <div>
             <p class="panel-label">Humanisierte Version</p>
@@ -153,6 +171,49 @@
           <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
         </div>
       </section>
+
+      <section class="panel panel-output only-coach">
+        <div class="panel-head">
+          <div>
+            <p class="panel-label">Dein Text</p>
+            <p class="panel-hint">Wird nur auf diesem Gerät gespeichert.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="coach-reset" disabled>Löschen</button>
+            <button type="button" class="btn btn-ghost btn-small" id="coach-copy" disabled>Kopieren</button>
+          </div>
+        </div>
+
+        <p id="coach-empty" class="coach-empty">Füge als Original einen Text oder Stichpunkte ein und klicke auf „Absätze durchgehen“.</p>
+
+        <div id="coach-work" class="coach-work" hidden>
+          <div class="coach-nav">
+            <button type="button" class="btn btn-ghost btn-small" id="coach-prev">Zurück</button>
+            <span id="coach-position" class="coach-position"></span>
+            <button type="button" class="btn btn-ghost btn-small" id="coach-next">Weiter</button>
+          </div>
+          <details id="coach-source" class="coach-source" open>
+            <summary>Ausgangstext (lesen, dann zuklappen)</summary>
+            <p id="coach-original"></p>
+          </details>
+          <div>
+            <p class="field-label">Frag dich</p>
+            <ul id="coach-questions" class="coach-list"></ul>
+            <button type="button" class="btn btn-ghost btn-small" id="coach-ask" hidden>Genauere Fragen von der KI</button>
+          </div>
+          <label class="field">
+            <span class="field-label">In deinen Worten</span>
+            <textarea id="coach-own" class="text-area coach-own" lang="de" spellcheck="true" placeholder="Schreib so, wie du es jemandem erklären würdest."></textarea>
+          </label>
+          <button type="button" class="btn btn-primary" id="coach-check">Rückmeldung holen</button>
+          <div id="coach-feedback" class="coach-feedback" hidden>
+            <p class="field-label">Rückmeldung</p>
+            <ul id="coach-findings" class="coach-list"></ul>
+            <p id="coach-ai" class="coach-ai"></p>
+          </div>
+        </div>
+        <p id="coach-status" class="copy-status coach-status" role="status" aria-live="polite"></p>
+      </section>
     </main>
 
     <section class="notes">
@@ -160,7 +221,7 @@
         <div class="note-icon" aria-hidden="true">1</div>
         <div>
           <h2>Was die App macht</h2>
-          <p>Sie lockert Satzbau, reduziert Wiederholungen und typische Floskeln und passt den Ton an. So klingt der Text weniger maschinell.</p>
+          <p>Sie lockert Satzbau, reduziert Wiederholungen und typische Floskeln und passt den Ton an. So klingt der Text weniger maschinell. Im Modus „Selbst schreiben“ stellt sie nur Fragen und zeigt schwache Stellen.</p>
         </div>
       </div>
       <div class="note-card">
@@ -184,9 +245,11 @@
     </footer>
   </div>
 
-  <script src="local-grammar.js?v=4"></script>
-  <script src="local.js?v=4"></script>
-  <script src="ai.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="local-grammar.js?v=5"></script>
+  <script src="local.js?v=5"></script>
+  <script src="coach.js?v=5"></script>
+  <script src="ai.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+  <script src="coach-ui.js?v=5"></script>
 </body>
 </html>

@@ -459,5 +459,5 @@
     return unwrapLines(clean.split("\n")).map((line) => rewriteLine(line, rewrite, options)).join("\n");
   }
 
-  globalThis.LocalRewriter = { humanize };
+  globalThis.LocalRewriter = { humanize, unwrapLines };
 })();
