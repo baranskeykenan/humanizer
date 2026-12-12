@@ -70,3 +70,17 @@ test("asks the AI once, with the short level and the rule against writing for th
 test("refuses to ask the AI without a key", async () => {
   await assert.rejects(window.AIBackend.ask("s", "x", { provider: "gemini", apiKey: "" }), /API-Key/);
 });
+
+test("finds passages copied from a pasted source", () => {
+  const found = check("Ich finde: " + SOURCE, "Ganz anderer Ausgangstext.", "Erste Quelle.\n\n" + SOURCE);
+  assert.equal(found.length, 1);
+  assert.match(found[0].hint, /deiner Quelle/);
+  assert.deepEqual(check("Müller schreibt: „" + SOURCE + "“ Das sehe ich auch so.", "", SOURCE), []);
+});
+
+test("asks for a citation when a figure has none", () => {
+  const hints = (own) => check(own, "").map((finding) => finding.hint).join(" ");
+  assert.match(hints("Bei uns nutzen ungefähr 40 Prozent der Klasse das Gerät."), /Zahl ohne Beleg/);
+  assert.doesNotMatch(hints("Es nutzen ungefähr 40 Prozent der Klasse das Gerät (Müller 2021, S. 14)."), /Zahl ohne Beleg/);
+  assert.doesNotMatch(hints("Im Jahr 2020 haben wir in der Schule damit angefangen."), /Zahl ohne Beleg/);
+});

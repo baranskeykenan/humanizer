@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 require("../local-grammar.js");
 require("../local.js");
 
-const BASE = { tone: "neutral", lengthMode: "same", variety: true, doClean: true, keepMeaning: true };
+const BASE = { tone: "neutral", variety: true, doClean: true, keepMeaning: true };
 const run = (text, options = {}) => globalThis.LocalRewriter.humanize(text, { ...BASE, ...options });
 
 const CASES = [

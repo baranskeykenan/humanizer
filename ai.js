@@ -46,11 +46,7 @@
   };
   const DEPTH =
     "Schreibe jeden Absatz aus seinem Inhalt heraus neu. Übernimm keinen Satzbau aus dem Original und ordne Gedanken innerhalb eines Absatzes um, wenn es dem Lesefluss hilft. Reines Austauschen einzelner Wörter reicht nicht.";
-  const LENGTH_TEXT = {
-    shorter: "Kürze um etwa ein Viertel. Streiche zuerst Leerformeln und Wiederholungen, nie Fakten.",
-    same: "Länge ungefähr wie im Original. Fällt leerer Text weg, darf das Ergebnis kürzer sein.",
-    longer: "Der Text darf etwas ausführlicher werden, aber nur durch klarere Erklärung dessen, was schon dasteht.",
-  };
+  const LENGTH_TEXT = "Länge ungefähr wie im Original. Fällt leerer Text weg, darf das Ergebnis kürzer sein.";
 
   const CLICHES = [
     "Was solche Texte steif und austauschbar macht, und was du stattdessen tust:",
@@ -90,7 +86,7 @@
       "Schreibe in derselben Sprache wie der Originaltext.",
       "Ton: " + (TONE_TEXT[o.tone] || TONE_TEXT.neutral) + ". Bleib bei der Textsorte: Eine Facharbeit bleibt sachlich, eine Mail bleibt eine Mail.",
       DEPTH,
-      LENGTH_TEXT[o.lengthMode] || LENGTH_TEXT.same,
+      LENGTH_TEXT,
     ];
     if (o.doClean) rules.push(CLICHES);
     if (o.variety) rules.push(RHYTHM);

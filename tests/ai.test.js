@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 globalThis.window = globalThis;
 require("../ai.js");
 
-const OPTIONS = { tone: "neutral", lengthMode: "same" };
+const OPTIONS = { tone: "neutral" };
 const sse = (...events) => new Response(events.map((e) => "data: " + JSON.stringify(e) + "\n\n").join(""));
 const fail = (status, error) => new Response(JSON.stringify({ error }), { status });
 const TEXT_EVENT = { type: "content_block_delta", delta: { type: "text_delta", text: "Hallo" } };

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true">
@@ -62,7 +62,7 @@
         <div class="panel-head controls-head">
           <div>
             <p class="panel-label">Einstellungen</p>
-            <p class="panel-hint only-rewrite">Passe Ton und Länge an deinen Zweck an.</p>
+            <p class="panel-hint only-rewrite">Passe den Ton an deinen Zweck an.</p>
             <p class="panel-hint only-coach">Teile das Original auf und schreib jeden Absatz selbst.</p>
           </div>
         </div>
@@ -76,15 +76,6 @@
               <option value="freundlich">Freundlich</option>
               <option value="professionell">Professionell</option>
               <option value="direkt">Direkt</option>
-            </select>
-          </label>
-
-          <label class="field">
-            <span class="field-label">Länge</span>
-            <select id="length" class="field-input">
-              <option value="shorter">Etwas kürzer</option>
-              <option value="same" selected>Etwa gleich</option>
-              <option value="longer">Etwas ausführlicher</option>
             </select>
           </label>
         </div>
@@ -205,6 +196,11 @@
             <span class="field-label">In deinen Worten</span>
             <textarea id="coach-own" class="text-area coach-own" lang="de" spellcheck="true" placeholder="Schreib so, wie du es jemandem erklären würdest."></textarea>
           </label>
+          <details class="coach-source">
+            <summary>Deine Quellen (für den Abschreib-Check)</summary>
+            <textarea id="coach-sources" class="text-area coach-sources" aria-label="Deine Quellen" placeholder="Füge hier die Stellen aus Büchern und Webseiten ein, die du benutzt hast."></textarea>
+            <p class="ai-note">Der Vergleich läuft nur in deinem Browser. Er findet Übernahmen aus dem, was du hier einfügst, und ersetzt keine Plagiatsprüfung.</p>
+          </details>
           <button type="button" class="btn btn-primary" id="coach-check">Rückmeldung holen</button>
           <div id="coach-feedback" class="coach-feedback" hidden>
             <p class="field-label">Rückmeldung</p>
@@ -245,11 +241,11 @@
     </footer>
   </div>
 
-  <script src="local-grammar.js?v=5"></script>
-  <script src="local.js?v=5"></script>
-  <script src="coach.js?v=5"></script>
-  <script src="ai.js?v=5"></script>
-  <script src="app.js?v=5"></script>
-  <script src="coach-ui.js?v=5"></script>
+  <script src="local-grammar.js?v=6"></script>
+  <script src="local.js?v=6"></script>
+  <script src="coach.js?v=6"></script>
+  <script src="ai.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+  <script src="coach-ui.js?v=6"></script>
 </body>
 </html>

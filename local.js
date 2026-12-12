@@ -406,8 +406,7 @@
         if (o.tone !== "professionell") {
           s = s.replace(/^Jedoch(?= )/u, "Allerdings").replace(/(?<=\p{L} )jedoch(?= )/gu, "aber");
         }
-        if (o.tone === "direkt" || o.lengthMode === "shorter") s = s.replace(FILLER_RE, "");
-        if (o.lengthMode === "shorter" && !o.keepMeaning) s = s.replace(/ (?:sehr|wirklich|äußerst|überaus)(?= \p{Ll})/gu, "");
+        if (o.tone === "direkt") s = s.replace(FILLER_RE, "");
         return s;
       });
       out = rotateStarts(out);

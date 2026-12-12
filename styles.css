@@ -750,3 +750,4 @@ body.mode-coach .only-rewrite { display: none; }
 .coach-feedback { padding: 14px 16px; background: var(--paper); border-radius: var(--radius-sm); }
 .coach-ai { margin: 0; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
 .coach-status { margin: 12px 0 0; }
+.coach-sources { min-height: 120px; margin-top: 10px; }

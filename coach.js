@@ -25,6 +25,9 @@
   const NOUN_STYLE = /\p{Lu}\p{L}+(?:ung|ungen|keit|heit|tion|tionen)(?!\p{L})/gu;
   const QUOTED = /„[^“”"]*[“”"]|"[^"\n]*"|»[^«]*«/u;
 
+  const CITED = /\([^()]*\d{4}[^()]*\)|\[\d+\]|[¹²³⁴⁵⁶⁷⁸⁹]|(?<!\p{L})(?:laut|vgl\.)\s/iu;
+  const FIGURE = /\d[\d.,]* ?(?:%|Prozent|Millionen|Milliarden)/u;
+
   const wordsOf = (text) => text.match(/[\p{L}\p{N}]+/gu) || [];
   const shorten = (text) => (text.length > LIMITS.quote ? text.slice(0, LIMITS.quote - 3).trimEnd() + "..." : text);
 
@@ -51,7 +54,7 @@
 
   // ---- Questions about a paragraph ----
   function questions(paragraph) {
-    const cited = /\([^()]*\d{4}[^()]*\)|\[\d+\]|(?:^|\s)laut\s/iu.test(paragraph);
+    const cited = CITED.test(paragraph);
     const plain = paragraph.replace(/\([^()]*\)|\[[^\]]*\]/g, " ").replace(/^\s*\d+[.)]\s/gm, "");
     const number = plain.match(/\d[\d.,]*(?: ?%| \p{Lu}\p{L}+)?/u);
     const about = [];
@@ -66,10 +69,11 @@
   }
 
   // ---- Checks on the writer's own text ----
-  // Finds runs of words that also appear in the source. Quoted passages are meant to be identical.
-  function copiedRuns(own, original) {
+  // Finds runs of words that also appear in the given texts. Quoted passages are meant to be identical.
+  function copiedRuns(own, ...texts) {
     const size = LIMITS.copiedWords;
-    const source = " " + wordsOf(original.toLowerCase()).join(" ") + " ";
+    // The bar keeps a run from reaching across two texts.
+    const source = texts.map((text) => " " + wordsOf(text.toLowerCase()).join(" ") + " ").join("|");
     return own.split(QUOTED).flatMap((part) => {
       const words = wordsOf(part);
       const inSource = (from, to) => source.includes(" " + words.slice(from, to).join(" ").toLowerCase() + " ");
@@ -94,15 +98,29 @@
     ].filter(Boolean);
   }
 
-  function check(own, original) {
+  // A run found in the pasted sources needs a citation; one found only in the draft needs own words.
+  function copyFindings(text, original, sources) {
+    const fromSources = copiedRuns(text, sources);
+    const fromDraft = copiedRuns(text, original).filter((run) => !fromSources.some((other) => other.includes(run)));
+    return [
+      ...fromSources.map((quote) => ({
+        quote, hint: "Steht wörtlich in deiner Quelle. Mach ein Zitat mit Quellenangabe daraus, oder sag es selbst und nenn die Quelle trotzdem.",
+      })),
+      ...fromDraft.map((quote) => ({
+        quote, hint: "Steht genauso im Ausgangstext. Klapp ihn zu und sag es so, wie du es jemandem erklären würdest.",
+      })),
+    ];
+  }
+
+  function check(own, original, sources = "") {
     const text = own.trim();
     if (!text) return [];
     const sentences = splitSentences(text);
     const connectors = sentences.map((sentence) => (sentence.match(CONNECTOR) || [])[0]).filter(Boolean);
     const findings = [
-      ...copiedRuns(text, original).map((quote) => ({
-        quote, hint: "Steht genauso im Ausgangstext. Klapp ihn zu und sag es so, wie du es jemandem erklären würdest.",
-      })),
+      ...copyFindings(text, original, sources),
+      FIGURE.test(text) && !CITED.test(text) &&
+        { quote: text.match(FIGURE)[0], hint: "Zahl ohne Beleg. Woher hast du sie? Schreib die Quelle dazu." },
       ...PHRASES.flatMap(([re, hint]) => [...text.matchAll(re)].map((match) => ({ quote: match[0], hint }))),
       ...sentences.flatMap(sentenceFindings),
       connectors.length >= 2 && { quote: connectors.join(", "), hint: "Mehrere Sätze beginnen mit so einem Bindewort. Geht es auch ohne?" },

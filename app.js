@@ -4,7 +4,6 @@
   const inputEl = document.getElementById("input-text");
   const outputEl = document.getElementById("output-text");
   const toneEl = document.getElementById("tone");
-  const lengthEl = document.getElementById("length");
   const varietyEl = document.getElementById("opt-variety");
   const cleanEl = document.getElementById("opt-clean");
   const keepEl = document.getElementById("opt-keep");
@@ -38,7 +37,6 @@
   function getOptions() {
     return {
       tone: toneEl.value,
-      lengthMode: lengthEl.value,
       variety: varietyEl.checked,
       doClean: cleanEl.checked,
       keepMeaning: keepEl.checked,
@@ -105,12 +103,12 @@
     humanizeBtn.classList.toggle("is-busy", isBusy);
   }
 
-  function localStatus(source, result, options) {
+  function localStatus(source, result) {
     const normalize = (text) => text.replace(/\s+/g, " ").trim();
     if (normalize(source) === normalize(result)) {
       return "Nichts gefunden, was die einfachen Regeln verbessern können. Richtig umformulieren kann nur der KI-Modus.";
     }
-    return options.lengthMode === "longer" ? "Fertig. Ausführlicher geht nur im KI-Modus." : "Fertig.";
+    return "Fertig.";
   }
 
   const STEP_TEXT = {

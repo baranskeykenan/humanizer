@@ -9,6 +9,7 @@
 
   let blocks = []; // { original, heading, own }
   let current = 0; // index in blocks, never a heading
+  let sources = ""; // pasted source texts, only for the local copy check
   let notes = {}; // feedback per block index, not stored
   let session = 0; // answers from an earlier session are ignored
   let loading = false;
@@ -25,7 +26,7 @@
   // ---- Storage ----
   function save() {
     try {
-      if (blocks.length) localStorage.setItem(LS_COACH, JSON.stringify({ blocks, current }));
+      if (blocks.length) localStorage.setItem(LS_COACH, JSON.stringify({ blocks, current, sources }));
       else localStorage.removeItem(LS_COACH);
     } catch {
       setStatus("Dein Text kann hier nicht gespeichert werden. Kopiere ihn, bevor du die Seite schließt.", true);
@@ -39,6 +40,7 @@
       blocks = saved.blocks
         .filter((block) => block && typeof block.original === "string")
         .map(({ original, heading, own }) => ({ original, heading: Boolean(heading), own: typeof own === "string" ? own : "" }));
+      sources = typeof saved.sources === "string" ? saved.sources : "";
       current = steps().includes(saved.current) ? saved.current : steps()[0] || 0;
     } catch {
       blocks = []; // storage unavailable or entry unreadable: start empty
@@ -87,6 +89,7 @@
     $("coach-source").open = true;
     $("coach-questions").replaceChildren(...WritingCoach.questions(original).map((question) => listItem(question)));
     $("coach-own").value = own;
+    $("coach-sources").value = sources;
     renderNotes();
   }
 
@@ -122,6 +125,7 @@
 
   function onReset() {
     if (blocks.some(isWritten) && !window.confirm("Deinen geschriebenen Text wirklich löschen?")) return;
+    sources = "";
     replaceBlocks([]);
   }
 
@@ -172,7 +176,7 @@
       $("coach-own").focus();
       return;
     }
-    const findings = WritingCoach.check(own, original);
+    const findings = WritingCoach.check(own, original, sources);
     notes = { ...notes, [current]: { findings, ai: "" } };
     renderNotes();
     if (!AppShared.aiActive()) {
@@ -199,6 +203,11 @@
     renderButtons();
   }
 
+  function onSources(event) {
+    sources = event.target.value;
+    save();
+  }
+
   // ---- Mode switch ----
   function setMode(mode) {
     const coach = mode === "coach";
@@ -218,6 +227,7 @@
   $("coach-check").addEventListener("click", onCheck);
   $("coach-copy").addEventListener("click", onCopy);
   $("coach-own").addEventListener("input", onWrite);
+  $("coach-sources").addEventListener("input", onSources);
   $("ai-enabled").addEventListener("change", renderButtons);
 
   let savedMode = null;
