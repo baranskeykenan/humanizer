@@ -180,7 +180,7 @@
     notes = { ...notes, [current]: { findings, ai: "" } };
     renderNotes();
     if (!AppShared.aiActive()) {
-      setStatus(findings.length ? "Schau dir die Stellen oben an." : "Keine auffälligen Stellen gefunden. Den Inhalt prüft nur der KI-Modus.");
+      setStatus(findings.length ? "Schau dir die Stellen oben an." : "Keine auffälligen Stellen gefunden. Den Inhalt prüft erst die KI, dafür braucht es den API-Key.");
       return;
     }
     const message = AIBackend.tagged("text", original) + "\n\n" + AIBackend.tagged("eigener_text", own);
@@ -228,7 +228,7 @@
   $("coach-copy").addEventListener("click", onCopy);
   $("coach-own").addEventListener("input", onWrite);
   $("coach-sources").addEventListener("input", onSources);
-  $("ai-enabled").addEventListener("change", renderButtons);
+  $("ai-key").addEventListener("input", renderButtons);
 
   let savedMode = null;
   try { savedMode = localStorage.getItem(LS_MODE); } catch { /* storage unavailable */ }

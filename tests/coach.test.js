@@ -3,8 +3,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 globalThis.window = globalThis;
-require("../local-grammar.js");
-require("../local.js");
 require("../coach.js");
 require("../ai.js");
 
@@ -83,4 +81,9 @@ test("asks for a citation when a figure has none", () => {
   assert.match(hints("Bei uns nutzen ungefähr 40 Prozent der Klasse das Gerät."), /Zahl ohne Beleg/);
   assert.doesNotMatch(hints("Es nutzen ungefähr 40 Prozent der Klasse das Gerät (Müller 2021, S. 14)."), /Zahl ohne Beleg/);
   assert.doesNotMatch(hints("Im Jahr 2020 haben wir in der Schule damit angefangen."), /Zahl ohne Beleg/);
+});
+
+test("joins wrapped lines and words split at the line end", () => {
+  const blocks = splitBlocks("Die neuen Geräte bieten viele Möglich-\nkeiten für den Unterricht an unserer Schule.");
+  assert.deepEqual(blocks.map((block) => block.original), ["Die neuen Geräte bieten viele Möglichkeiten für den Unterricht an unserer Schule."]);
 });

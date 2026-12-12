@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const LIMITS = { heading: 80, longSentence: 28, nounStyle: 3, copiedWords: 7, findings: 8, fewWords: 8, quote: 90 };
+  const LIMITS = { heading: 80, longSentence: 28, nounStyle: 3, wrapLine: 60, copiedWords: 7, findings: 8, fewWords: 8, quote: 90 };
   const word = (source) => new RegExp("(?<![\\p{L}\\p{N}-])(?:" + source + ")(?![\\p{L}\\p{N}-])", "giu");
   const BULLET = /^\s*(?:[-*•]|\d+[.)])\s/;
   const SENTENCE_END = /[.!?…:][“”"»)]?$/u;
@@ -37,9 +37,22 @@
     return text.split(boundary).map((sentence) => sentence.trim()).filter(Boolean);
   }
 
+  // Joins lines that were only wrapped (typical for text copied from a PDF).
+  function unwrapLines(lines) {
+    return lines.reduce((out, line) => {
+      const previous = out[out.length - 1];
+      const wrapped = previous && line && !/[.!?:…]$/.test(previous) && !/^\s*(?:[-*•]|\d+[.)])\s/.test(line) &&
+        (/^\p{Ll}/u.test(line) || previous.length > LIMITS.wrapLine);
+      if (!wrapped) return [...out, line];
+      // "Möglich-" + "keiten" is one word, "Haupt-" + "und Nebensatz" is not.
+      const splitWord = /\p{Ll}-$/u.test(previous) && /^(?!(?:und|oder|bzw|sowie|and|or)(?!\p{L}))\p{Ll}/u.test(line);
+      return [...out.slice(0, -1), splitWord ? previous.slice(0, -1) + line : previous + " " + line];
+    }, []);
+  }
+
   // ---- Splitting the source into headings and paragraphs ----
   function splitBlocks(text) {
-    const lines = globalThis.LocalRewriter.unwrapLines(text.replace(/\r\n?/g, "\n").split("\n").map((line) => line.trim()));
+    const lines = unwrapLines(text.replace(/\r\n?/g, "\n").split("\n").map((line) => line.trim()));
     const blocks = lines.reduce((out, line) => {
       if (!line) return out;
       const previous = out[out.length - 1];

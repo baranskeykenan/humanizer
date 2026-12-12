@@ -57,11 +57,8 @@
   }
 
   // ---- KI-Modus (eigener API-Key) ----
-  const aiEnabledEl = document.getElementById("ai-enabled");
-  const aiFieldsEl = document.getElementById("ai-fields");
   const aiProviderEl = document.getElementById("ai-provider");
   const aiKeyEl = document.getElementById("ai-key");
-  const aiRememberEl = document.getElementById("ai-remember");
   const LS_PROVIDER = "hz.provider";
   const LS_KEY = "hz.key";
   let busy = false;
@@ -78,16 +75,15 @@
   function loadAiSettings() {
     const provider = storageGet(localStorage, LS_PROVIDER);
     if (provider && window.AIBackend.PROVIDERS[provider]) aiProviderEl.value = provider;
-    const remembered = storageGet(localStorage, LS_KEY);
-    aiRememberEl.checked = Boolean(remembered);
-    aiKeyEl.value = remembered || storageGet(sessionStorage, LS_KEY);
+    // Older versions kept an unremembered key for the tab only.
+    aiKeyEl.value = storageGet(localStorage, LS_KEY) || storageGet(sessionStorage, LS_KEY);
+    saveAiSettings();
   }
 
+  // The key stays on this device until the field is emptied.
   function saveAiSettings() {
     storageSet(localStorage, LS_PROVIDER, aiProviderEl.value);
-    const key = aiKeyEl.value.trim();
-    storageSet(sessionStorage, LS_KEY, aiRememberEl.checked ? "" : key);
-    storageSet(localStorage, LS_KEY, aiRememberEl.checked ? key : "");
+    storageSet(localStorage, LS_KEY, aiKeyEl.value.trim());
   }
 
   function getAiConfig() {
@@ -101,14 +97,6 @@
     busy = isBusy;
     humanizeBtn.disabled = isBusy;
     humanizeBtn.classList.toggle("is-busy", isBusy);
-  }
-
-  function localStatus(source, result) {
-    const normalize = (text) => text.replace(/\s+/g, " ").trim();
-    if (normalize(source) === normalize(result)) {
-      return "Nichts gefunden, was die einfachen Regeln verbessern können. Richtig umformulieren kann nur der KI-Modus.";
-    }
-    return "Fertig.";
   }
 
   const STEP_TEXT = {
@@ -157,19 +145,12 @@
       inputEl.focus();
       return;
     }
-    const options = getOptions();
-    if (aiEnabledEl.checked) {
-      await runAi(source, options);
+    if (!getAiConfig().apiKey) {
+      setStatus("Bitte zuerst unten deinen API-Key eingeben.", true);
+      aiKeyEl.focus();
       return;
     }
-    const result = window.LocalRewriter.humanize(source, options);
-    showResult(result);
-    setStatus(localStatus(source, result, options), false, true);
-  }
-
-  function onAiToggle() {
-    aiFieldsEl.hidden = !aiEnabledEl.checked;
-    storageSet(localStorage, "hz.ai", aiEnabledEl.checked ? "1" : "");
+    await runAi(source, getOptions());
   }
 
   async function onCopy() {
@@ -223,14 +204,12 @@
     }
   });
 
-  aiEnabledEl.addEventListener("change", onAiToggle);
-  aiProviderEl.addEventListener("change", () => {
-    storageSet(localStorage, LS_PROVIDER, aiProviderEl.value);
-  });
+  aiProviderEl.addEventListener("change", saveAiSettings);
+  aiKeyEl.addEventListener("input", saveAiSettings);
 
   // Used by coach-ui.js
   window.AppShared = {
-    aiActive: () => aiEnabledEl.checked,
+    aiActive: () => Boolean(aiKeyEl.value.trim()),
     currentAiConfig: () => {
       saveAiSettings();
       return getAiConfig();
@@ -239,8 +218,6 @@
 
   // Init
   loadAiSettings();
-  aiEnabledEl.checked = storageGet(localStorage, "hz.ai") === "1";
-  onAiToggle();
   updateStats();
   copyBtn.disabled = true;
 })();

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true">
@@ -23,7 +23,7 @@
       <h1>Text <span class="accent">Humanizer</span></h1>
       <p class="hero-sub">
         Formt steife oder generisch klingende Texte in eine natürlichere, menschlichere Version um.
-        Einfaches Glätten geht ohne Key, richtiges Umformulieren mit dem KI-Modus.
+        Zum Umformulieren brauchst du einen eigenen API-Key, den du nur einmal eingibst.
       </p>
     </header>
 
@@ -99,12 +99,7 @@
         </div>
 
         <div class="ai-box">
-          <label class="check">
-            <input type="checkbox" id="ai-enabled">
-            <span class="check-ui" aria-hidden="true"></span>
-            <span class="check-text">KI-Modus mit eigenem API-Key<span class="only-rewrite"> (formuliert wirklich um)</span><span class="only-coach"> (prüft auch den Inhalt)</span></span>
-          </label>
-          <div class="ai-fields" id="ai-fields" hidden>
+          <div class="ai-fields">
             <label class="field">
               <span class="field-label">Anbieter</span>
               <select id="ai-provider" class="field-input">
@@ -117,12 +112,7 @@
               <span class="field-label">API-Key</span>
               <input id="ai-key" class="field-input" type="password" autocomplete="off" spellcheck="false" placeholder="API-Key hier einfügen">
             </label>
-            <label class="check ai-remember">
-              <input type="checkbox" id="ai-remember">
-              <span class="check-ui" aria-hidden="true"></span>
-              <span class="check-text">Key auf diesem Gerät merken</span>
-            </label>
-            <p class="ai-note">Der Text und der Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. <span class="only-rewrite">Es läuft immer die höchste Stufe in zwei Durchgängen: Das dauert länger und kostet mehr als eine einfache Anfrage.</span><span class="only-coach">Jede Rückmeldung und jede Runde Fragen ist eine eigene Anfrage.</span> Abgerechnet wird über den Key. Den Key niemals weitergeben oder in die Datei schreiben.</p>
+            <p class="ai-note">Der Key bleibt in diesem Browser gespeichert, bis du das Feld leerst. Text und Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. <span class="only-rewrite">Es läuft immer die höchste Stufe in zwei Durchgängen: Das dauert länger und kostet mehr als eine einfache Anfrage.</span><span class="only-coach">Jede Rückmeldung und jede Runde Fragen ist eine eigene Anfrage.</span> Abgerechnet wird über den Key. Auf fremden Geräten das Feld danach leeren. Den Key niemals weitergeben oder in die Datei schreiben.</p>
           </div>
         </div>
 
@@ -231,7 +221,7 @@
         <div class="note-icon" aria-hidden="true">3</div>
         <div>
           <h2>Privat</h2>
-          <p>Ohne KI-Modus wird nichts hochgeladen. Im KI-Modus geht der Text direkt an den gewählten Anbieter.</p>
+          <p>Text geht nur dann direkt an den gewählten Anbieter, wenn du die KI anfragst. Deine Quellen bleiben im Browser.</p>
         </div>
       </div>
     </section>
@@ -241,11 +231,9 @@
     </footer>
   </div>
 
-  <script src="local-grammar.js?v=6"></script>
-  <script src="local.js?v=6"></script>
-  <script src="coach.js?v=6"></script>
-  <script src="ai.js?v=6"></script>
-  <script src="app.js?v=6"></script>
-  <script src="coach-ui.js?v=6"></script>
+  <script src="coach.js?v=7"></script>
+  <script src="ai.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+  <script src="coach-ui.js?v=7"></script>
 </body>
 </html>
