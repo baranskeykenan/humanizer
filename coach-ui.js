@@ -13,6 +13,7 @@
   let notes = {}; // feedback per block index, not stored
   let session = 0; // answers from an earlier session are ignored
   let loading = false;
+  let liveTimer = 0;
 
   const steps = () => blocks.flatMap((block, index) => (block.heading ? [] : [index]));
   const isWritten = (block) => Boolean((block.own || "").trim());
@@ -73,6 +74,7 @@
     $("coach-ask").disabled = loading;
     $("coach-check").disabled = loading;
     $("coach-ask").hidden = !AppShared.aiActive();
+    $("coach-proof").disabled = !blocks.some(isWritten);
     $("coach-reset").disabled = !blocks.length;
     $("coach-copy").disabled = !blocks.some(isWritten);
   }
@@ -95,6 +97,7 @@
 
   // ---- Actions ----
   function replaceBlocks(next) {
+    window.clearTimeout(liveTimer);
     blocks = next;
     current = steps()[0] || 0;
     notes = {};
@@ -130,6 +133,7 @@
   }
 
   function move(offset) {
+    window.clearTimeout(liveTimer);
     const list = steps();
     const target = list[list.indexOf(current) + offset];
     if (target === undefined) return;
@@ -197,15 +201,46 @@
     }
   }
 
+  function scheduleLiveCheck() {
+    window.clearTimeout(liveTimer);
+    liveTimer = window.setTimeout(() => {
+      const block = blocks[current];
+      if (!block || block.heading) return;
+      const own = (block.own || "").trim();
+      const wordCount = own ? own.split(/\s+/).length : 0;
+      const prevAi = (notes[current] && notes[current].ai) || "";
+      const findings = wordCount >= 8 ? WritingCoach.check(own, block.original, sources) : [];
+      notes = { ...notes, [current]: { findings, ai: prevAi } };
+      renderNotes();
+    }, 300);
+  }
+
+  function onProof() {
+    if (!blocks.some(isWritten)) return;
+    const text = WritingCoach.exportProof(blocks, sources);
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "arbeitsnachweis.txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("Arbeitsnachweis heruntergeladen.");
+  }
+
   function onWrite(event) {
     blocks = blocks.map((block, index) => (index === current ? { ...block, own: event.target.value } : block));
     save();
     renderButtons();
+    scheduleLiveCheck();
   }
 
   function onSources(event) {
     sources = event.target.value;
     save();
+    scheduleLiveCheck();
   }
 
   // ---- Mode switch ----
@@ -225,6 +260,7 @@
   $("coach-next").addEventListener("click", () => move(1));
   $("coach-ask").addEventListener("click", onAsk);
   $("coach-check").addEventListener("click", onCheck);
+  $("coach-proof").addEventListener("click", onProof);
   $("coach-copy").addEventListener("click", onCopy);
   $("coach-own").addEventListener("input", onWrite);
   $("coach-sources").addEventListener("input", onSources);
@@ -233,6 +269,7 @@
   let savedMode = null;
   try { savedMode = localStorage.getItem(LS_MODE); } catch { /* storage unavailable */ }
   load();
+  $("coach-sources").value = sources;
   setMode(savedMode === "coach" ? "coach" : "rewrite");
   render();
 })();

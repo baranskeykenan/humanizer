@@ -83,3 +83,99 @@ test("sends the text as marked material and keeps the safety rules", async () =>
   assert.match(system, /Erfinde keine Fakten/);
   assert.ok(!system.includes("undefined"));
 });
+
+const anthropicEvent = (text) => ({ type: "content_block_delta", delta: { type: "text_delta", text } });
+
+test("passes sources and diagnostic findings into pass 2, then skips pass 3 when clean", async () => {
+  const requests = [];
+  const steps = [];
+  const clicheDraft = "In der heutigen digitalen Welt spielt das Handy eine große Rolle für uns alle.";
+  const cleanReview = "Schüler greifen im Unterricht oft zum Handy. Das lenkt schnell vom Stoff ab.";
+  const responses = [sse(anthropicEvent(clicheDraft)), sse(anthropicEvent(cleanReview))];
+  globalThis.fetch = async (url, init) => {
+    requests.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    return responses[requests.length - 1];
+  };
+  const result = await window.AIBackend.humanize(
+    "Handys im Unterricht.",
+    { tone: "neutral", sources: "Smartphone Nutzung in Schulen 2024" },
+    { provider: "anthropic", apiKey: "KEY" },
+    { onStep: (s) => steps.push(s) }
+  );
+  assert.equal(result.text, cleanReview);
+  assert.equal(result.steps, 2);
+  assert.deepEqual(steps, [1, 2]);
+  assert.equal(requests.length, 2);
+  assert.match(requests[0].body.messages[0].content, /<quellen>\nSmartphone Nutzung in Schulen 2024\n<\/quellen>/);
+  assert.match(requests[1].body.messages[0].content, /<befunde>/);
+  assert.match(requests[1].body.messages[0].content, /In der heutigen digitalen Welt/);
+});
+
+test("automatically runs pass 3 when pass 2 still triggers severe findings", async () => {
+  const requests = [];
+  const steps = [];
+  const clicheDraft = "In der heutigen digitalen Welt spielt das Handy eine große Rolle für uns alle.";
+  const stillCliche = "Dieser Aspekt stellt eine große Herausforderung dar für Schulen heute.";
+  const polished = "Schulen ringen damit, klare Regeln für Handys im Unterricht zu finden.";
+  const responses = [
+    sse(anthropicEvent(clicheDraft)),
+    sse(anthropicEvent(stillCliche)),
+    sse(anthropicEvent(polished)),
+  ];
+  globalThis.fetch = async (url, init) => {
+    requests.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    return responses[requests.length - 1];
+  };
+  const result = await window.AIBackend.humanize(
+    "Handys im Unterricht.",
+    { tone: "neutral" },
+    { provider: "anthropic", apiKey: "KEY" },
+    { onStep: (s) => steps.push(s) }
+  );
+  assert.equal(result.text, polished);
+  assert.equal(result.steps, 3);
+  assert.deepEqual(steps, [1, 2, 3]);
+  assert.equal(requests.length, 3);
+  assert.match(requests[2].body.messages[0].content, /<entwurf>/);
+  assert.match(requests[2].body.messages[0].content, /<befunde>/);
+});
+
+test("keeps pass 2 result with warning when automatic pass 3 fails", async () => {
+  const stillCliche = "Dieser Aspekt stellt eine große Herausforderung dar für Schulen.";
+  const responses = [
+    sse(anthropicEvent("In der heutigen Welt ist alles digital.")),
+    sse(anthropicEvent(stillCliche)),
+    fail(429, { message: "rate limit" }),
+    fail(429, { message: "rate limit" }),
+    fail(429, { message: "rate limit" }),
+  ];
+  let idx = 0;
+  globalThis.fetch = async () => responses[idx++];
+  const result = await window.AIBackend.humanize(
+    "Handys im Unterricht.",
+    { tone: "neutral" },
+    { provider: "anthropic", apiKey: "KEY" }
+  );
+  assert.equal(result.text, stillCliche);
+  assert.equal(result.steps, 2);
+  assert.match(result.warning, /429/);
+});
+
+test("refine runs a targeted polish pass with local findings", async () => {
+  const requests = [];
+  globalThis.fetch = async (_url, init) => {
+    requests.push(JSON.parse(init.body));
+    return sse(anthropicEvent("Klare Regeln helfen beim Lernen."));
+  };
+  const { text } = await window.AIBackend.refine(
+    "Die Methode gewinnt zunehmend an Bedeutung im Alltag.",
+    "Originaltext.",
+    { tone: "neutral", sources: "Meine Quelle" },
+    { provider: "anthropic", apiKey: "KEY" }
+  );
+  assert.equal(text, "Klare Regeln helfen beim Lernen.");
+  assert.equal(requests.length, 1);
+  assert.match(requests[0].messages[0].content, /<quellen>\nMeine Quelle\n<\/quellen>/);
+  assert.match(requests[0].messages[0].content, /<befunde>/);
+  assert.match(requests[0].messages[0].content, /gewinnt zunehmend an Bedeutung/);
+});

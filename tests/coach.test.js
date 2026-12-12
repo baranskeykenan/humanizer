@@ -6,7 +6,7 @@ globalThis.window = globalThis;
 require("../coach.js");
 require("../ai.js");
 
-const { splitBlocks, questions, check, assemble, FEEDBACK_PROMPT } = globalThis.WritingCoach;
+const { splitBlocks, questions, check, assemble, normalizeText, analyze, exportProof, FEEDBACK_PROMPT } = globalThis.WritingCoach;
 const SOURCE = "Digitale Tafeln helfen den Lehrkräften dabei, den Unterricht abwechslungsreich zu gestalten.";
 
 test("splits a text into headings, paragraphs and lists", () => {
@@ -86,4 +86,74 @@ test("asks for a citation when a figure has none", () => {
 test("joins wrapped lines and words split at the line end", () => {
   const blocks = splitBlocks("Die neuen Geräte bieten viele Möglich-\nkeiten für den Unterricht an unserer Schule.");
   assert.deepEqual(blocks.map((block) => block.original), ["Die neuen Geräte bieten viele Möglichkeiten für den Unterricht an unserer Schule."]);
+});
+
+test("normalizeText joins PDF line wraps while preserving paragraph breaks", () => {
+  const input = "Erster Absatz bleibt\nhier zusammen.\n\nDie neuen Geräte bieten viele Möglich-\nkeiten für den Unterricht.";
+  assert.equal(
+    normalizeText(input),
+    "Erster Absatz bleibt hier zusammen.\n\nDie neuen Geräte bieten viele Möglichkeiten für den Unterricht."
+  );
+});
+
+test("analyze distinguishes monotonous sentence rhythm and repeated openers from varied prose", () => {
+  const monotonous =
+    "Der erste Satz hat zehn Wörter in genau dieser Form. " +
+    "Der zweite Satz hat zehn Wörter in genau dieser Form. " +
+    "Der dritte Satz hat zehn Wörter in genau dieser Form.";
+  const mRes = analyze(monotonous);
+  assert.equal(mRes.rhythm.status, "warn");
+  assert.equal(mRes.rhythm.monotonousRuns.length, 1);
+  assert.ok(mRes.rhythm.repeatedOpeners.includes("der"));
+  assert.equal(mRes.needsRepair, true);
+
+  const varied =
+    "Das stimmt nicht immer. " +
+    "Wenn Schüler selbst im Unterricht nachdenken, entstehen oft deutlich bessere Fragen als vorab erwartet. " +
+    "Kurze Pausen helfen dabei enorm.";
+  const vRes = analyze(varied);
+  assert.equal(vRes.rhythm.status, "good");
+  assert.equal(vRes.rhythm.monotonousRuns.length, 0);
+  assert.equal(vRes.needsRepair, false);
+});
+
+test("analyze detects extended AI template cliches", () => {
+  const text =
+    "Dieser Wandel stellt eine große Herausforderung dar. " +
+    "Zugleich gewinnt die Methode zunehmend an Bedeutung. " +
+    "Im Text lässt sich feststellen, dass vieles hakt.";
+  const res = analyze(text);
+  assert.ok(res.patterns.cliches.length >= 3);
+  assert.equal(res.needsRepair, true);
+});
+
+test("analyze flags source copies and keeps uncited figures out of AI auto-repair", () => {
+  const uncitedOnly = "Im Unterricht nutzen rund 40 Prozent der Jugendlichen digitale Geräte täglich.";
+  const figRes = analyze(uncitedOnly, "");
+  assert.equal(figRes.originality.uncitedClaims.length, 1);
+  assert.equal(figRes.needsRepair, false);
+  assert.equal(figRes.promptHints.length, 0);
+
+  const copied = SOURCE + " Das funktioniert im Alltag.";
+  const copyRes = analyze(copied, { sources: SOURCE });
+  assert.equal(copyRes.originality.sourceCopies.length, 1);
+  assert.equal(copyRes.needsRepair, true);
+  assert.ok(copyRes.promptHints.some((h) => /Wörtliche Übernahme/.test(h)));
+});
+
+test("exportProof builds a verifiable plain-text work log", () => {
+  const proof = exportProof(
+    [
+      { original: "Einleitung", heading: true, own: "" },
+      { original: "Notiz zum Thema", heading: false, own: "Mein eigener Absatz." },
+      { original: "Zweite Notiz", heading: false, own: "" },
+    ],
+    "Quelle A"
+  );
+  assert.match(proof, /Arbeitsnachweis/);
+  assert.match(proof, /Absätze bearbeitet: 1 von 2 \(noch offen: 1\)/);
+  assert.match(proof, /Quellenabgleich hinterlegt: Ja/);
+  assert.match(proof, /\[Ausgangspunkt \/ Notiz\]\nNotiz zum Thema/);
+  assert.match(proof, /\[Eigene Formulierung\]\nMein eigener Absatz\./);
+  assert.match(proof, /=== Zusammengesetzter Text ===\nEinleitung\n\nMein eigener Absatz\./);
 });

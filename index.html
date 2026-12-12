@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true">
@@ -56,6 +56,12 @@
           <span id="input-stats" class="stats">0 Wörter · 0 Zeichen</span>
           <span class="meta-note">Tipp: Je klarer der Ausgangstext, desto besser das Ergebnis.</span>
         </div>
+        <p id="input-scan" class="input-scan" hidden></p>
+        <details class="coach-source input-sources" id="sources-drawer">
+          <summary>Quellen zum Abgleich (optional – gegen wörtliche Übernahmen)</summary>
+          <textarea id="coach-sources" class="text-area coach-sources" aria-label="Deine Quellen" placeholder="Füge hier benutzte Buch- oder Webstellen ein. Beide Modi prüfen automatisch, ob Formulierungen zu nah dran bleiben."></textarea>
+          <p class="ai-note">Der Vergleich läuft in deinem Browser. In „Umformulieren“ wird ein Abgleich als Hinweis an die KI genutzt; die Quellen werden nie gespeichert oder öffentlich gemacht.</p>
+        </details>
       </section>
 
       <section class="panel panel-controls">
@@ -112,7 +118,7 @@
               <span class="field-label">API-Key</span>
               <input id="ai-key" class="field-input" type="password" autocomplete="off" spellcheck="false" placeholder="API-Key hier einfügen">
             </label>
-            <p class="ai-note">Der Key bleibt in diesem Browser gespeichert, bis du das Feld leerst. Text und Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. <span class="only-rewrite">Es läuft immer die höchste Stufe in zwei Durchgängen: Das dauert länger und kostet mehr als eine einfache Anfrage.</span><span class="only-coach">Jede Rückmeldung und jede Runde Fragen ist eine eigene Anfrage.</span> Abgerechnet wird über den Key. Auf fremden Geräten das Feld danach leeren. Den Key niemals weitergeben oder in die Datei schreiben.</p>
+            <p class="ai-note">Der Key bleibt in diesem Browser gespeichert, bis du das Feld leerst. Text und Key gehen direkt vom Browser an den Anbieter, über keinen anderen Server. <span class="only-rewrite">Es läuft automatisch die höchste Stufe in 2–3 Durchgängen (inkl. Stil-, Rhythmus- und Quellenabgleich): Das dauert länger und kostet mehr als eine einfache Anfrage.</span><span class="only-coach">Jede Rückmeldung und jede Runde Fragen ist eine eigene Anfrage.</span> Abgerechnet wird über den Key. Auf fremden Geräten das Feld danach leeren. Den Key niemals weitergeben oder in die Datei schreiben.</p>
           </div>
         </div>
 
@@ -140,16 +146,27 @@
         <div class="panel-head">
           <div>
             <p class="panel-label">Humanisierte Version</p>
-            <p class="panel-hint">Hier landet dein überarbeiteter Text.</p>
+            <p class="panel-hint">Automatisch mehrstufig überarbeitet – du kannst Text oder Quellenangaben direkt hier anpassen.</p>
           </div>
           <div class="head-actions">
             <button type="button" class="btn btn-ghost btn-small" id="btn-copy" disabled>Kopieren</button>
           </div>
         </div>
-        <textarea id="output-text" class="text-area text-area-output" spellcheck="false" placeholder="Dein humanisierter Text erscheint hier..." readonly></textarea>
+        <textarea id="output-text" class="text-area text-area-output" lang="de" spellcheck="true" placeholder="Dein humanisierter Text erscheint hier..."></textarea>
         <div class="meta-row">
           <span id="output-stats" class="stats">0 Wörter · 0 Zeichen</span>
           <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+        <div id="output-check" class="check-card" hidden>
+          <div class="check-head">
+            <p class="field-label">Automatischer Stil- &amp; Quellen-Check</p>
+            <div class="check-actions">
+              <button type="button" class="btn btn-ghost btn-small" id="btn-refine" hidden>Stellen nachbessern</button>
+              <button type="button" class="btn btn-ghost btn-small" id="btn-to-coach">Im Schreib-Coach öffnen</button>
+            </div>
+          </div>
+          <div id="check-pills" class="check-pills"></div>
+          <ul id="check-findings" class="coach-list check-findings" hidden></ul>
         </div>
       </section>
 
@@ -160,6 +177,7 @@
             <p class="panel-hint">Wird nur auf diesem Gerät gespeichert.</p>
           </div>
           <div class="head-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="coach-proof" disabled>Nachweis (.txt)</button>
             <button type="button" class="btn btn-ghost btn-small" id="coach-reset" disabled>Löschen</button>
             <button type="button" class="btn btn-ghost btn-small" id="coach-copy" disabled>Kopieren</button>
           </div>
@@ -186,11 +204,6 @@
             <span class="field-label">In deinen Worten</span>
             <textarea id="coach-own" class="text-area coach-own" lang="de" spellcheck="true" placeholder="Schreib so, wie du es jemandem erklären würdest."></textarea>
           </label>
-          <details class="coach-source">
-            <summary>Deine Quellen (für den Abschreib-Check)</summary>
-            <textarea id="coach-sources" class="text-area coach-sources" aria-label="Deine Quellen" placeholder="Füge hier die Stellen aus Büchern und Webseiten ein, die du benutzt hast."></textarea>
-            <p class="ai-note">Der Vergleich läuft nur in deinem Browser. Er findet Übernahmen aus dem, was du hier einfügst, und ersetzt keine Plagiatsprüfung.</p>
-          </details>
           <button type="button" class="btn btn-primary" id="coach-check">Rückmeldung holen</button>
           <div id="coach-feedback" class="coach-feedback" hidden>
             <p class="field-label">Rückmeldung</p>
@@ -231,9 +244,9 @@
     </footer>
   </div>
 
-  <script src="coach.js?v=7"></script>
-  <script src="ai.js?v=7"></script>
-  <script src="app.js?v=7"></script>
-  <script src="coach-ui.js?v=7"></script>
+  <script src="coach.js?v=8"></script>
+  <script src="ai.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+  <script src="coach-ui.js?v=8"></script>
 </body>
 </html>
