@@ -56,3 +56,11 @@ test("reports a cut-off answer", async () => {
   const { error } = await ask("anthropic", [sse(TEXT_EVENT, { type: "message_delta", delta: { stop_reason: "max_tokens" } })]);
   assert.match(error, /abgeschnitten/);
 });
+
+test("sends the text as marked material and keeps the safety rules at every setting", async () => {
+  const { requests } = await ask("anthropic", [sse(TEXT_EVENT)]);
+  const { system, messages } = requests[0].body;
+  assert.equal(messages[0].content, "<text>\nText\n</text>");
+  assert.match(system, /Erfinde keine Fakten/);
+  assert.ok(!system.includes("undefined"));
+});

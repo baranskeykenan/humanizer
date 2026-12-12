@@ -117,7 +117,7 @@
   function localStatus(source, result, options) {
     const normalize = (text) => text.replace(/\s+/g, " ").trim();
     if (normalize(source) === normalize(result)) {
-      return "Keine typischen Floskeln gefunden. Freies Umformulieren geht nur im KI-Modus.";
+      return "Nichts gefunden, was die einfachen Regeln verbessern können. Richtig umformulieren kann nur der KI-Modus.";
     }
     return options.lengthMode === "longer" ? "Fertig. Ausführlicher geht nur im KI-Modus." : "Fertig.";
   }
